@@ -100,8 +100,8 @@
   .item__excerpt{margin-top:14px;max-width:66ch}
   .item__label{margin-top:18px;font-family:var(--display);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
   .item ul{list-style:none;margin-top:8px;display:grid;gap:8px;max-width:70ch}
-  .item li{position:relative;padding-left:18px;font-size:15px}
-  .item li::before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;background:var(--orange)}
+  .item li{position:relative;padding-left:16px;font-size:15px}
+  .item li::before{content:"";position:absolute;left:0;top:calc(.5lh - 4px);width:8px;height:8px;background:var(--orange)}
   .awards{margin-top:18px;display:flex;flex-wrap:wrap;gap:4px 22px;font-family:var(--display);font-weight:700;font-size:14px}
   .awards span::before{content:"— ";color:var(--orange)}
   .items--small .item__title{font-size:var(--sub)}
@@ -309,6 +309,12 @@
   .side--ghost .side__photo{visibility:hidden}
   .side--ghost .side__contact{border-top-color:#fff}
   .side--ghost .side__contact span,.side--ghost a{color:#fff!important}
+  @media (min-width:1181px){.side .side__contact{grid-template-columns:repeat(4,auto)}}
+  @media (min-width:961px) and (max-width:1180px){.side .side__contact{grid-template-columns:repeat(2,auto)}}
+  .side .side__contact span{color:#000}
+  .side .side__bio{max-width:none}
+  .side__open{display:inline;color:var(--orange)}
+  .side--ghost .side__open{color:#fff}
   @media (min-width:961px){
     .side .side__contact p,.side .side__contact a{display:block}
     .side .side__contact span{display:block;margin-bottom:2px}
@@ -332,6 +338,35 @@
     .skills{grid-template-columns:1fr}
     .skills > div:nth-child(n){padding:20px 0}
   }
+  /* experiência na mesma grade de 3 colunas da formação */
+  @media (min-width:961px){
+    .items--exp .item{grid-template-columns:repeat(3,1fr);gap:0}
+    .items--exp .item__head{padding-right:28px}
+    .items--exp .item__body{grid-column:2/4;padding-left:29px}
+  }
+  /* publicações na mesma grade de 3 colunas */
+  @media (min-width:961px){
+    .pub{grid-template-columns:repeat(3,1fr);gap:0}
+    .pub__text{padding-right:28px}
+    .pub__media{grid-column:2/4;margin-left:29px}
+  }
+  /* vídeo alinhado à 3ª coluna de skills (Inteligência artificial) */
+  @media (min-width:1181px){
+    .pub{grid-template-columns:repeat(5,1fr)}
+    .pub__text{grid-column:1/3;padding-right:20px}
+    .pub__media{grid-column:3/6;margin-left:21px}
+  }
+  /* medium em grade de 3 colunas */
+  .pub-grid{display:grid;grid-template-columns:repeat(3,1fr);margin-top:48px}
+  .pub-grid .pub-item{padding-right:28px}
+  .pub-grid .pub-item + .pub-item{padding-left:29px}
+  .pub-grid .more{display:inline-block;margin-top:8px}
+  .pub-grid .pub__title{font-size:17px;margin-top:10px}
+  @media (max-width:960px){.pub-grid{grid-template-columns:1fr;gap:20px;margin-top:28px}.pub-grid .pub-item,.pub-grid .pub-item + .pub-item{padding:0}}
+  .pub__media{margin:0}
+  .pub__caption{margin-top:12px;font-size:14px;font-weight:700}
+  .pub-main{display:block;margin-top:48px}
+  .pub-grid .pub-item:nth-child(n+2){padding-left:29px}
 </style>
 </head>
 <body>
@@ -386,14 +421,12 @@
   <aside class="side" id="topo" aria-label="Perfil">
   <img class="side__photo" src="imagens/hernandes_matias_junior.jpg" alt="Foto de Hernandes Matias Junior" width="400" height="400">
   <h1 class="side__name">Hernandes Matias Junior</h1>
-  <p class="side__bio">Tech Lead de Engenharia de Dados em Pagamentos no Itaú Unibanco. Uso a técnica para resolver problemas complexos de negócio, combinando analytics, engenharia e liderança para transformar dados em resultado.</p>
+  <p class="side__bio">Tech Lead de Engenharia de Dados em Pagamentos no Itaú Unibanco. Uso a técnica para resolver problemas complexos de negócio, combinando analytics, engenharia e liderança para transformar dados em resultado. <span class="side__open">Aberto a oportunidades como Especialista ou Coordenador de Dados e Analytics.</span></p>
   <div class="side__contact">
       <p><span>Local</span>São Paulo, SP</p>
     <a href="mailto:hernandesmjunior@gmail.com"><span>E‑mail</span>hernandesmjunior@gmail.com</a>
     <a href="tel:+5531993014381"><span>Telefone</span>(31) 99301‑4381</a>
     <a href="https://linkedin.com/in/hernandesmjunior" target="_blank" rel="noopener"><span>LinkedIn</span><i class="pfx">linkedin.com/</i>in/hernandesmjunior</a>
-    <a href="https://github.com/hernandesmjunior" target="_blank" rel="noopener"><span>GitHub</span><i class="pfx">github.com/</i>hernandesmjunior</a>
-    <a href="https://medium.com/jogandoosdados" target="_blank" rel="noopener"><span>Medium</span><i class="pfx">medium.com/</i>jogandoosdados</a>
   </div>
 </aside>
 </div>
@@ -494,24 +527,6 @@
         </div>
       </li>
     </ul>
-    <ul class="items items--exp items--small">
-      <li class="item">
-        <div class="item__head">
-        <div class="item__date">06.2020 — 10.2020</div>
-        <h3 class="item__title">Analista de BI Júnior</h3>
-        <div class="item__authors">VLI</div>
-          <p class="item__excerpt">Painéis no Power BI e aplicativos no PowerApps para as áreas de Controladoria e Compliance do braço logístico da Vale.</p>
-        </div>
-      </li>
-      <li class="item">
-        <div class="item__head">
-        <div class="item__date">12.2019 — 06.2020</div>
-        <h3 class="item__title">Estagiário de BI</h3>
-        <div class="item__authors">Lasses</div>
-          <p class="item__excerpt">Painéis no Power BI e apoio aos consultores em soluções para clientes do varejo, como O Boticário, Cacau Show e Petz.</p>
-        </div>
-      </li>
-    </ul>
   </section>
 
   <!-- PROJETOS -->
@@ -601,7 +616,27 @@
         <div class="pub__label">Artigo ICMC USP</div>
         <h3 class="pub__title"><a href="https://cemeai.icmc.usp.br/WMECAI/wp-content/uploads/2026/11/Paper-17-Hernandes-Matias-Junior-Concessao-de-Credito-sob-Restricoes_-Integrando-Predic-%CC%A7-%CC%83-ao-de-%CC%83-Inadimplencia-e-Otimizacao-de-Carteira-por-Programacao-Linear-Inteira.pdf" target="_blank" rel="noopener">Concessão de Crédito sob Restrições: Integrando Predição de Inadimplência e Otimização de Carteira por Programação Linear Inteira</a></h3>
         <a class="more" href="https://cemeai.icmc.usp.br/WMECAI/wp-content/uploads/2026/11/Paper-17-Hernandes-Matias-Junior-Concessao-de-Credito-sob-Restricoes_-Integrando-Predic-%CC%A7-%CC%83-ao-de-%CC%83-Inadimplencia-e-Otimizacao-de-Carteira-por-Programacao-Linear-Inteira.pdf" target="_blank" rel="noopener">Ler artigo completo →</a>
-    <div class="pub-list">
+        <!-- TODO: trocar href="#" pelo link do PDF quando estiver disponível -->
+        <article class="pub-main">
+          <div class="pub__label">Artigo EACH USP</div>
+          <h3 class="pub__title"><a href="#" target="_blank" rel="noopener">Modelagem de Probabilidade de Default em Crédito: O Trade-off entre Interpretabilidade e Desempenho</a></h3>
+          <a class="more" href="#" target="_blank" rel="noopener">Ler artigo completo →</a>
+        </article>
+      </div>
+      <figure class="pub__media">
+      <div class="pub__video">
+        <iframe src="https://www.youtube-nocookie.com/embed/jRQ8_dSNfrY?start=1" title="Apresentação: Concessão de Crédito sob Restrições" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+      <figcaption class="pub__caption">Apresentação na 5ª edição do Workshop em Matemática, Estatística e Computação Aplicadas à Indústria do ICMC USP.</figcaption>
+      </figure>
+    </div>
+    <div class="pub-grid">
+      <!-- TODO: trocar href="#" pelo link do PDF quando estiver disponível -->
+      <article class="pub-item">
+        <div class="pub__label">Artigo EACH USP</div>
+        <h3 class="pub__title"><a href="#" target="_blank" rel="noopener">Fairness em Modelos de Concessão de Crédito: Estratégias de Mitigação de Viés Algorítmico</a></h3>
+        <a class="more" href="#" target="_blank" rel="noopener">Ler artigo completo →</a>
+      </article>
       <article class="pub-item">
         <div class="pub__label">Medium</div>
         <h3 class="pub__title"><a href="https://medium.com/jogandoosdados/mais-do-que-executar-um-c%C3%B3digo-fazendo-uma-an%C3%A1lise-de-correla%C3%A7%C3%A3o-com-python-638a2971949a" target="_blank" rel="noopener">Mais do que executar um código: fazendo uma análise de correlação com Python</a></h3>
@@ -612,11 +647,6 @@
         <h3 class="pub__title"><a href="https://medium.com/jogandoosdados/coletando-e-visualizando-dados-do-mercado-financeiro-utilizando-python-275260a24e7" target="_blank" rel="noopener">Coletando e visualizando dados do mercado financeiro utilizando Python</a></h3>
         <a class="more" href="https://medium.com/jogandoosdados/coletando-e-visualizando-dados-do-mercado-financeiro-utilizando-python-275260a24e7" target="_blank" rel="noopener">Ler no Medium →</a>
       </article>
-    </div>
-      </div>
-      <div class="pub__video">
-        <iframe src="https://www.youtube-nocookie.com/embed/jRQ8_dSNfrY?start=1" title="Apresentação: Concessão de Crédito sob Restrições" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-      </div>
     </div>
     </section>
 
