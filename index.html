@@ -291,6 +291,18 @@
   .pub-item .more{display:inline-block;margin-top:8px}
   .pub-item .pub__title{font-size:17px;margin-top:10px}
   
+  /* teste: menu superior com fundo branco */
+  .topnav{background:var(--white);color:var(--black);border-bottom:0}
+  .topnav .menu a{color:var(--black)}
+  .topnav .menu a:hover,.topnav .menu a.active{color:var(--orange)}
+  .topnav .menu-btn{color:var(--black)}
+  .topnav .menu-btn span{background:var(--black);box-shadow:0 -6px 0 var(--black),0 6px 0 var(--black)}
+  .pfx{font-style:normal}
+  @media (max-width:960px){
+    .side .side__contact{grid-template-columns:1fr;gap:0}
+    .side .side__contact p,.side .side__contact a{display:grid;grid-template-columns:84px 1fr;align-items:baseline;padding:7px 0;font-size:14px}
+    .side .pfx{display:none}
+  }
 </style>
 </head>
 <body>
@@ -350,9 +362,9 @@
       <p><span>Local</span>São Paulo, SP</p>
     <a href="mailto:hernandesmjunior@gmail.com"><span>E‑mail</span>hernandesmjunior@gmail.com</a>
     <a href="tel:+5531993014381"><span>Telefone</span>(31) 99301‑4381</a>
-    <a href="https://linkedin.com/in/hernandesmjunior" target="_blank" rel="noopener"><span>LinkedIn</span>linkedin.com/in/hernandesmjunior</a>
-    <a href="https://github.com/hernandesmjunior" target="_blank" rel="noopener"><span>GitHub</span>github.com/hernandesmjunior</a>
-    <a href="https://medium.com/jogandoosdados" target="_blank" rel="noopener"><span>Medium</span>medium.com/jogandoosdados</a>
+    <a href="https://linkedin.com/in/hernandesmjunior" target="_blank" rel="noopener"><span>LinkedIn</span><i class="pfx">linkedin.com/</i>in/hernandesmjunior</a>
+    <a href="https://github.com/hernandesmjunior" target="_blank" rel="noopener"><span>GitHub</span><i class="pfx">github.com/</i>hernandesmjunior</a>
+    <a href="https://medium.com/jogandoosdados" target="_blank" rel="noopener"><span>Medium</span><i class="pfx">medium.com/</i>jogandoosdados</a>
   </div>
 </aside>
 </div>
@@ -556,7 +568,7 @@
     <div class="page-header"><h2>Publicações</h2></div>
     <div class="pub">
       <div class="pub__text">
-        <div class="pub__label">Artigo</div>
+        <div class="pub__label">Artigo ICMC USP</div>
         <h3 class="pub__title"><a href="https://cemeai.icmc.usp.br/WMECAI/wp-content/uploads/2026/11/Paper-17-Hernandes-Matias-Junior-Concessao-de-Credito-sob-Restricoes_-Integrando-Predic-%CC%A7-%CC%83-ao-de-%CC%83-Inadimplencia-e-Otimizacao-de-Carteira-por-Programacao-Linear-Inteira.pdf" target="_blank" rel="noopener">Concessão de Crédito sob Restrições: Integrando Predição de Inadimplência e Otimização de Carteira por Programação Linear Inteira</a></h3>
         <a class="more" href="https://cemeai.icmc.usp.br/WMECAI/wp-content/uploads/2026/11/Paper-17-Hernandes-Matias-Junior-Concessao-de-Credito-sob-Restricoes_-Integrando-Predic-%CC%A7-%CC%83-ao-de-%CC%83-Inadimplencia-e-Otimizacao-de-Carteira-por-Programacao-Linear-Inteira.pdf" target="_blank" rel="noopener">Ler artigo completo →</a>
     <div class="pub-list">
