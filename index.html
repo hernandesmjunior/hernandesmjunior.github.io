@@ -303,6 +303,16 @@
     .side .side__contact p,.side .side__contact a{display:grid;grid-template-columns:84px 1fr;align-items:baseline;padding:7px 0;font-size:14px}
     .side .pfx{display:none}
   }
+  /* teste: rastro preto com ponta laranja; texto inverte por cima */
+  .anim__cell{transition:none}
+  .intro .side.side--ghost{position:absolute;top:0;left:0;right:0;z-index:2;pointer-events:none;color:#fff;clip-path:path('M0 0Z')}
+  .side--ghost .side__photo{visibility:hidden}
+  .side--ghost .side__contact{border-top-color:#fff}
+  .side--ghost .side__contact span,.side--ghost a{color:#fff!important}
+  @media (min-width:961px){
+    .side .side__contact p,.side .side__contact a{display:block}
+    .side .side__contact span{display:block;margin-bottom:2px}
+  }
 </style>
 </head>
 <body>
@@ -409,11 +419,12 @@
         <h3 class="item__title">Tech Lead e Engenheiro de Dados Sênior</h3>
         <div class="item__authors">Itaú Unibanco</div>
         <div class="item__note">Cargo inicial: Engenheiro de Dados Pleno</div>
-          <p class="item__excerpt">Atendimento à Comunidade de Pagamentos e seus principais produtos, como PIX, TED, TEF e Boletos.</p>
+          <p class="item__excerpt">Atuo na Comunidade de Pagamentos, que reúne produtos como PIX, TED, TEF e Boletos. Como Tech Lead, conduzo as decisões de arquitetura, mentoro a equipe e respondo pelas soluções de dados em larga escala que sustentam os produtos e modelos analíticos da comunidade. A squad não tem PM, e também assumo esse papel: gerencio e priorizo as demandas e alinho as entregas com o negócio.</p>
         </div>
         <div class="item__body">
         <div class="item__label">Principais entregas</div>
         <ul>
+          <li>Produto de dados SPEC Supercarteira de Pagamentos, uma sumarização de 20+ origens a nível cliente que serve de origem para Modelos de Propensão, Paineis de Indicadores e ações de engajamento da Squad Inteligência Transacional;</li>
           <li>Pipeline que mede o impacto do cadastro no DDA sobre o engajamento do cliente, comparando janelas de 3 meses antes e depois. Consumido por Cientistas de Dados e Engenheiros de Analytics;</li>
           <li>Tabela SPEC que identifica clientes com propensão ao uso do Hub de Pagamentos, integrando 12 origens de dados (transacionais e de navegação). Produto consumido pelo negócio para direcionar ações de engajamento;</li>
           <li>Pipeline que consolida boletos emitidos para clientes Itaú Unibanco e mede onde são pagos (no banco ou na concorrência), mapeando a perda de participação nas transações;</li>
@@ -568,7 +579,7 @@
     <div class="page-header"><h2>Publicações</h2></div>
     <div class="pub">
       <div class="pub__text">
-        <div class="pub__label">Artigo ICMC USP</div>
+        <div class="pub__label">Artigo</div>
         <h3 class="pub__title"><a href="https://cemeai.icmc.usp.br/WMECAI/wp-content/uploads/2026/11/Paper-17-Hernandes-Matias-Junior-Concessao-de-Credito-sob-Restricoes_-Integrando-Predic-%CC%A7-%CC%83-ao-de-%CC%83-Inadimplencia-e-Otimizacao-de-Carteira-por-Programacao-Linear-Inteira.pdf" target="_blank" rel="noopener">Concessão de Crédito sob Restrições: Integrando Predição de Inadimplência e Otimização de Carteira por Programação Linear Inteira</a></h3>
         <a class="more" href="https://cemeai.icmc.usp.br/WMECAI/wp-content/uploads/2026/11/Paper-17-Hernandes-Matias-Junior-Concessao-de-Credito-sob-Restricoes_-Integrando-Predic-%CC%A7-%CC%83-ao-de-%CC%83-Inadimplencia-e-Otimizacao-de-Carteira-por-Programacao-Linear-Inteira.pdf" target="_blank" rel="noopener">Ler artigo completo →</a>
     <div class="pub-list">
@@ -693,18 +704,33 @@
     if (!grid) return;
     const TRAIL = 10;
     let cols = 0, rows = 0, cells = [], trail = [], dir = [1, 0], timer;
-    const shade = i => { if (i === 0) return '#FFC49C'; const v = Math.round(234 + (i / (TRAIL - 1)) * 16); return `rgb(${v},${v},${v})`; };
+    const tone = i => i === 0 ? -1 : Math.round(((i - 1) / (TRAIL - 2)) * 230);
+    const shade = i => { const v = tone(i); return v < 0 ? '#FC6200' : `rgb(${v},${v},${v})`; };
     const build = () => {
       cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
       const cellH = box.clientWidth / cols / 2;
-      rows = Math.max(3, Math.ceil(box.clientHeight / cellH));
+      rows = Math.max(3, Math.floor(box.clientHeight / cellH));
       grid.innerHTML = ''; cells = [];
       for (let i = 0; i < cols * rows; i++) { const c = document.createElement('div'); c.className = 'anim__cell'; grid.appendChild(c); cells.push(c); }
       trail = [[Math.floor(cols / 3), Math.floor(rows / 2)]];
     };
+    /* cópia do perfil em branco, recortada no formato do rastro: o texto inverte onde o rastro passa */
+    const side = document.querySelector('.intro .side');
+    const ghost = side.cloneNode(true);
+    ghost.removeAttribute('id'); ghost.classList.add('side--ghost');
+    ghost.setAttribute('aria-hidden', 'true'); ghost.setAttribute('inert', '');
+    ghost.querySelectorAll('a').forEach(a => a.setAttribute('tabindex', '-1'));
+    side.after(ghost);
     const draw = () => {
       cells.forEach(c => c.style.backgroundColor = 'transparent');
       trail.forEach(([x, y], i) => { cells[y * cols + x].style.backgroundColor = shade(i); });
+      const g = ghost.getBoundingClientRect();
+      const d = trail.filter((_, i) => tone(i) < 120).map(([x, y]) => {
+        const r = cells[y * cols + x].getBoundingClientRect();
+        const l = r.left - g.left, t = r.top - g.top;
+        return `M${l} ${t}h${r.width}v${r.height}h${-r.width}Z`;
+      }).join('');
+      ghost.style.clipPath = `path('${d}')`;
     };
     const step = () => {
       const [hx, hy] = trail[0];
@@ -714,6 +740,9 @@
         .filter(([x, y]) => x >= 0 && x < cols && y >= 0 && y < rows)
         .filter(([x, y]) => !trail.some(([tx, ty]) => tx === x && ty === y));
       if (!moves.length) { trail.reverse(); dir = [-dir[0], -dir[1]]; return draw(); }
+      /* evita que o rastro fique colado nas bordas de cima e de baixo */
+      const inner = moves.filter(([, y]) => y > 0 && y < rows - 1);
+      if (inner.length && inner.length < moves.length && Math.random() < 0.7) moves.splice(0, moves.length, ...inner);
       const same = moves.find(([, , dx, dy]) => dx === dir[0] && dy === dir[1]);
       const pick = same && Math.random() < 0.55 ? same : moves[Math.floor(Math.random() * moves.length)];
       dir = [pick[2], pick[3]];
