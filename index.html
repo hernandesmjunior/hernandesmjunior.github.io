@@ -313,6 +313,25 @@
     .side .side__contact p,.side .side__contact a{display:block}
     .side .side__contact span{display:block;margin-bottom:2px}
   }
+  /* skills em cinco colunas */
+  .skills{grid-template-columns:repeat(5,1fr)}
+  .skills > div{padding-right:20px}
+  .skills > div + div{padding-left:20px}
+  .skills h3{font-size:18px}
+  @media (max-width:1180px){
+    .skills{grid-template-columns:repeat(3,1fr)}
+    .skills > div:nth-child(n){padding-left:20px}
+    .skills > div:nth-child(3n+1){padding-left:0}
+  }
+  @media (max-width:960px){
+    .skills{grid-template-columns:repeat(2,1fr)}
+    .skills > div:nth-child(n){padding-left:20px}
+    .skills > div:nth-child(odd){padding-left:0}
+  }
+  @media (max-width:560px){
+    .skills{grid-template-columns:1fr}
+    .skills > div:nth-child(n){padding:20px 0}
+  }
 </style>
 </head>
 <body>
@@ -620,6 +639,10 @@
       <div>
         <h3>Linguagens de programação</h3>
         <ul><li>Python</li><li>PySpark</li><li>R</li><li>SQL</li></ul>
+      </div>
+      <div>
+        <h3>Produto e liderança</h3>
+        <ul><li>Priorização de backlog</li><li>Gestão de stakeholders</li><li>Alinhamento com o negócio</li><li>Definição de roadmap</li><li>Métodos ágeis</li><li>Mentoria técnica</li><li>Decisões de arquitetura</li></ul>
       </div>
     </div>
   </section>
