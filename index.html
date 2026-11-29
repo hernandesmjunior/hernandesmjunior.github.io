@@ -579,7 +579,7 @@
     <div class="page-header"><h2>Publicações</h2></div>
     <div class="pub">
       <div class="pub__text">
-        <div class="pub__label">Artigo</div>
+        <div class="pub__label">Artigo ICMC USP</div>
         <h3 class="pub__title"><a href="https://cemeai.icmc.usp.br/WMECAI/wp-content/uploads/2026/11/Paper-17-Hernandes-Matias-Junior-Concessao-de-Credito-sob-Restricoes_-Integrando-Predic-%CC%A7-%CC%83-ao-de-%CC%83-Inadimplencia-e-Otimizacao-de-Carteira-por-Programacao-Linear-Inteira.pdf" target="_blank" rel="noopener">Concessão de Crédito sob Restrições: Integrando Predição de Inadimplência e Otimização de Carteira por Programação Linear Inteira</a></h3>
         <a class="more" href="https://cemeai.icmc.usp.br/WMECAI/wp-content/uploads/2026/11/Paper-17-Hernandes-Matias-Junior-Concessao-de-Credito-sob-Restricoes_-Integrando-Predic-%CC%A7-%CC%83-ao-de-%CC%83-Inadimplencia-e-Otimizacao-de-Carteira-por-Programacao-Linear-Inteira.pdf" target="_blank" rel="noopener">Ler artigo completo →</a>
     <div class="pub-list">
@@ -698,7 +698,7 @@
   })();
 </script>
 <script>
-  /* animação sutil ao fundo da Formação: rastro de retângulos bem claros */
+  /* animação do topo: rastro que segue o mouse (ou anda sozinho em telas de toque) */
   (() => {
     const box = document.querySelector('.bg-anim'), grid = document.getElementById('anim');
     if (!grid) return;
@@ -730,7 +730,7 @@
         const l = r.left - g.left, t = r.top - g.top;
         return `M${l} ${t}h${r.width}v${r.height}h${-r.width}Z`;
       }).join('');
-      ghost.style.clipPath = `path('${d}')`;
+      ghost.style.clipPath = `path('${d || 'M0 0Z'}')`;
     };
     const step = () => {
       const [hx, hy] = trail[0];
@@ -751,11 +751,40 @@
       draw();
     };
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const hover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const intro = document.querySelector('.intro');
+
+    /* com mouse: o rastro segue o cursor, célula a célula, e some quando o mouse para */
+    let fade;
+    const push = (x, y) => {
+      trail = trail.filter(([tx, ty]) => tx !== x || ty !== y);
+      trail.unshift([x, y]);
+      if (trail.length > TRAIL) trail.pop();
+    };
+    const follow = e => {
+      const r = box.getBoundingClientRect();
+      const cw = r.width / cols, ch = cw / 2;
+      const tx = Math.min(cols - 1, Math.max(0, Math.floor((e.clientX - r.left) / cw)));
+      const ty = Math.min(rows - 1, Math.max(0, Math.floor((e.clientY - r.top) / ch)));
+      if (!trail.length) push(tx, ty);
+      let [x, y] = trail[0];
+      if (x === tx && y === ty) return;
+      while (x !== tx || y !== ty) {           /* caminha em passos retos até a célula do cursor */
+        if (x !== tx) x += Math.sign(tx - x); else y += Math.sign(ty - y);
+        push(x, y);
+      }
+      draw();
+      clearInterval(fade);
+      fade = setInterval(() => { trail.pop(); draw(); if (!trail.length) clearInterval(fade); }, 90);
+    };
+
     const init = () => {
-      clearInterval(timer); build();
+      clearInterval(timer); clearInterval(fade); build();
+      if (hover) { trail = []; draw(); return; }
       if (reduce) { for (let i = 0; i < TRAIL; i++) step(); return; }
       timer = setInterval(step, 140);
     };
+    if (hover) intro.addEventListener('mousemove', follow);
     init();
     let w = window.innerWidth;
     window.addEventListener('resize', () => { if (window.innerWidth !== w) { w = window.innerWidth; init(); } });
