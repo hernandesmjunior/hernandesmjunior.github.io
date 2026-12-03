@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como saber se uma campanha funcionou: teste A/B em Python — Hernandes Matias Junior</title>
+<meta name="description" content="Como saber se a diferença entre o grupo que recebeu a campanha e o grupo de controle é efeito real ou acaso: tamanho de amostra, teste z para proporções e intervalo de confiança em Python.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="../../imagens/favicon.ico" sizes="any">
+<link rel="stylesheet" href="../posts.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"Como saber se uma campanha funcionou: teste A/B em Python","datePublished":"2026-12-03","author":{"@type":"Person","name":"Hernandes Matias Junior","url":"https://hernandesmjunior.github.io/"},"inLanguage":"pt-BR","mainEntityOfPage":"https://hernandesmjunior.github.io/posts/teste-ab-de-campanha-com-python/"}
+</script>
+</head>
+<body>
+<div class="wrap">
+<nav class="nav" aria-label="Seções">
+  <a class="brand" href="../../index.html">Hernandes Matias Junior</a>
+  <ul>
+    <li><a href="../../index.html#formacao">Formação</a></li>
+    <li><a href="../../index.html#experiencia">Experiência</a></li>
+    <li><a href="../../index.html#projetos">Projetos</a></li>
+    <li><a class="act" href="../../index.html#publicacoes">Publicações</a></li>
+    <li><a href="../../index.html#skills">Skills</a></li>
+    <li><a href="../../index.html#cursos">Cursos extracurriculares</a></li>
+    <li><a href="../../index.html#contato">Contato</a></li>
+  </ul>
+</nav>
+
+<article class="art">
+  <div class="lbl"><a href="../">Posts</a> <span style="font-weight:400">/</span> <span style="color:var(--orange)">Estatística</span></div>
+  <h1 class="t">Como saber se uma campanha funcionou: teste A/B em Python</h1>
+  <p class="lead">Do planejamento à decisão: como separar o efeito real da campanha da diferença causada pelo acaso.</p>
+  <div class="by">
+    <img src="../../imagens/hernandes_matias_junior.jpg" alt="Hernandes Matias Junior" width="48" height="48">
+    <div><div class="n">Hernandes Matias Junior</div><div class="d">Publicado em <time datetime="2026-12-03">3 de dezembro de 2026</time></div></div>
+    <div class="r">5 min de leitura</div>
+  </div>
+
+  <div class="body">
+    <p>Você enviou uma campanha para parte da base, e esse grupo converteu mais do que o restante. Isso prova que a campanha funcionou? Ainda não, porque parte da diferença pode ser acaso. O teste A/B mede o quanto. Neste post, vou do planejamento à decisão, em Python, com a biblioteca <code>statsmodels</code>.</p>
+
+    <h2>1. Como funciona</h2>
+    <p>Os clientes são divididos por sorteio em dois grupos: o <strong>controle</strong>, que não recebe a campanha, e o grupo da <strong>campanha</strong>. O sorteio deixa os dois grupos parecidos em tudo, menos na campanha, e por isso a diferença de conversão pode ser atribuída a ela. Sem sorteio, a comparação engana. Se a campanha fosse enviada só aos clientes mais engajados, eles converteriam mais de qualquer forma.</p>
+    <p>A pergunta que o teste responde é se a diferença observada é grande demais para ser só acaso. Para isso, partimos de duas hipóteses:</p>
+    <ul>
+      <li><strong>H0:</strong> a campanha não muda a conversão;</li>
+      <li><strong>H1:</strong> a campanha muda a conversão.</li>
+    </ul>
+    <p>O teste devolve o <strong>valor-p</strong>, a probabilidade de observar uma diferença tão grande quanto a medida se H0 fosse verdadeira. Quanto menor, mais difícil atribuir o resultado ao acaso. O corte usual é 5%, chamado de nível de significância.</p>
+
+    <h2>2. Planejando o tamanho da amostra</h2>
+    <p>O tamanho da amostra se define antes do teste, a partir de três decisões:</p>
+    <ul>
+      <li><strong>Taxa base:</strong> quanto o controle converte hoje (aqui, 10%);</li>
+      <li><strong>Efeito mínimo:</strong> a menor melhora que justifica a campanha (aqui, 2 pontos percentuais, de 10% para 12%);</li>
+      <li><strong>Poder:</strong> a chance de detectar esse efeito, se ele existir (usamos 80%).</li>
+    </ul>
+<pre>import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from matplotlib.ticker import PercentFormatter
+from statsmodels.stats.proportion import (
+    proportion_effectsize, proportions_ztest,
+    proportion_confint, confint_proportions_2indep)
+from statsmodels.stats.power import NormalIndPower
+
+taxa_base = 0.10
+efeito_minimo = 0.02
+
+tamanho_efeito = proportion_effectsize(taxa_base + efeito_minimo, taxa_base)
+
+n_por_grupo = NormalIndPower().solve_power(effect_size=tamanho_efeito,
+                                           alpha=0.05, power=0.80,
+                                           ratio=1, alternative='two-sided')
+print(int(np.ceil(n_por_grupo)))</pre>
+<pre class="out">3835</pre>
+    <p>A função <code>proportion_effectsize</code> transforma "10% contra 12%" em um único número, o tamanho do efeito, que o cálculo de poder usa. O <code>alpha=0.05</code> é o nível de significância: aceitamos declarar, por acaso, que a campanha funcionou em 5% dos testes em que ela não tem efeito.</p>
+    <p>Precisamos de cerca de <strong>3.835 clientes por grupo</strong>. Com menos que isso, um efeito de 2 pontos percentuais pode existir sem que o teste consiga enxergá-lo. Quanto menor o efeito que se quer detectar, maior a amostra.</p>
+
+    <h2>3. Os dados</h2>
+    <p>Simulei um teste com 8.000 clientes, 4.000 por grupo, em que a campanha eleva a conversão de 10% para 12,5%. Em um caso real, você teria uma tabela exportada do CRM, com uma linha por cliente, o grupo sorteado e se ele converteu.</p>
+<pre>rng = np.random.default_rng(42)
+N = 8000
+
+grupos = rng.permutation(np.repeat(['controle', 'campanha'], N // 2))
+df = pd.DataFrame({'cliente_id': np.arange(N), 'grupo': grupos})
+
+prob = np.where(df['grupo'] == 'campanha', 0.125, 0.10)
+df['converteu'] = rng.binomial(1, prob)
+
+df.head()</pre>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>cliente_id</th><th>grupo</th><th>converteu</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>0</td><td>campanha</td><td>1</td></tr>
+        <tr><td>1</td><td>1</td><td>campanha</td><td>0</td></tr>
+        <tr><td>2</td><td>2</td><td>campanha</td><td>0</td></tr>
+        <tr><td>3</td><td>3</td><td>controle</td><td>0</td></tr>
+        <tr><td>4</td><td>4</td><td>controle</td><td>0</td></tr>
+      </tbody></table></div>
+<pre>resumo = df.groupby('grupo')['converteu'].agg(['count', 'sum', 'mean'])
+resumo</pre>
+    <div class="tbl"><table>
+      <thead><tr><th>grupo</th><th>count</th><th>sum</th><th>mean</th></tr></thead>
+      <tbody>
+        <tr><td>campanha</td><td>4000</td><td>478</td><td>0,1195</td></tr>
+        <tr><td>controle</td><td>4000</td><td>388</td><td>0,0970</td></tr>
+      </tbody></table></div>
+    <p>A campanha converteu 11,95%, e o controle, 9,70%. Falta saber se essa diferença de 2,25 pontos percentuais supera o acaso.</p>
+
+    <h2>4. O teste estatístico</h2>
+    <p>Como a conversão é uma proporção (converteu ou não), usamos o teste z para duas proporções.</p>
+<pre>controle = df[df['grupo'] == 'controle']['converteu']
+campanha = df[df['grupo'] == 'campanha']['converteu']
+
+sucessos = np.array([campanha.sum(), controle.sum()])
+amostras = np.array([len(campanha), len(controle)])
+
+z, p_valor = proportions_ztest(sucessos, amostras, alternative='two-sided')
+print(f'z = {z:.3f} | valor-p = {p_valor:.4f}')</pre>
+<pre class="out">z = 3.239 | valor-p = 0.0012</pre>
+    <p>O valor-p é de 0,12%, bem abaixo de 5%. Se a campanha não tivesse efeito, uma diferença assim apareceria em cerca de 1 a cada 800 testes. Rejeitamos H0: há evidência de que a campanha aumentou a conversão.</p>
+    <p>Com um valor-p de 0,20, por exemplo, a conclusão seria outra: não há evidência suficiente de efeito. A campanha pode ter funcionado, com amostra pequena demais para mostrar.</p>
+
+    <h2>5. O tamanho do efeito</h2>
+    <p>O valor-p mostra que existe diferença, mas não diz de quanto. Para isso, usamos o <strong>intervalo de confiança</strong>, a faixa em que o efeito real provavelmente está.</p>
+<pre>inf, sup = confint_proportions_2indep(sucessos[0], amostras[0],
+                                      sucessos[1], amostras[1], method='wald')
+
+diferenca = campanha.mean() - controle.mean()
+lift = campanha.mean() / controle.mean() - 1
+
+print(f'Diferença: {diferenca:.2%}')
+print(f'IC 95%: de {inf:.2%} a {sup:.2%}')
+print(f'Lift relativo: {lift:.1%}')</pre>
+<pre class="out">Diferença: 2.25%
+IC 95%: de 0.89% a 3.61%
+Lift relativo: 23.2%</pre>
+    <p>A campanha aumentou a conversão em 2,25 pontos percentuais, e o efeito real deve estar entre 0,89 e 3,61 pontos. O lift relativo de 23% indica que a conversão subiu quase um quarto sobre a base.</p>
+    <p>Na simulação, o efeito verdadeiro era de 2,5 pontos, e o teste mediu 2,25. A diferença vem do acaso da amostra, e o intervalo existe por isso: o valor verdadeiro, 2,5, está dentro dele.</p>
+    <p>Para ver o resultado, desenhamos a taxa de cada grupo com o intervalo de confiança de 95%.</p>
+<pre>taxas = [controle.mean(), campanha.mean()]
+ics = [proportion_confint(controle.sum(), len(controle), method='wilson'),
+       proportion_confint(campanha.sum(), len(campanha), method='wilson')]
+erros = [[t - ic[0] for t, ic in zip(taxas, ics)],
+         [ic[1] - t for t, ic in zip(taxas, ics)]]
+
+fig, ax = plt.subplots(figsize=(7, 4))
+ax.bar(['Controle', 'Campanha'], taxas, color=['#000000', '#FC6200'], width=0.5)
+ax.errorbar(['Controle', 'Campanha'], taxas, yerr=erros, fmt='none',
+            ecolor='#808080', capsize=8, linewidth=2)
+ax.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
+ax.set_ylabel('Taxa de conversão')
+plt.show()</pre>
+    <figure><img src="imagens/conversao-por-grupo.png" alt="Gráfico de barras com a taxa de conversão do controle e da campanha, com intervalos de confiança" width="770" height="440" loading="lazy"><figcaption>Taxa de conversão por grupo, com intervalo de confiança de 95%.</figcaption></figure>
+    <p>Os intervalos dos dois grupos não se sobrepõem, o que combina com o resultado do teste.</p>
+    <p>A decisão de negócio usa esse intervalo. Multiplique os extremos pelo número de clientes que a campanha alcançaria e pelo valor de uma conversão, e compare com o custo. Se a campanha só se paga acima de 2 pontos percentuais, o limite inferior de 0,89 mostra que existe risco de ela não compensar, algo que o valor-p sozinho esconderia.</p>
+
+    <h2>6. Cuidados</h2>
+    <ul>
+      <li><strong>Não encerre o teste ao ver um resultado bom.</strong> Olhar os dados todo dia e parar quando o valor-p cai abaixo de 5% aumenta muito a chance de um falso positivo. Defina a amostra antes e analise só ao final;</li>
+      <li><strong>Confirme o sorteio.</strong> Se os grupos já diferiam antes da campanha, por exemplo com mais clientes antigos em um deles, o resultado não vale;</li>
+      <li><strong>Diferença significativa não é diferença relevante.</strong> Com amostras muito grandes, até efeitos minúsculos têm valor-p baixo. Compare sempre o efeito com o custo da campanha.</li>
+    </ul>
+    <p>Os dados deste post são simulados, e os números mudam se você alterar a semente ou os parâmetros. Você também pode me contactar pelo <a href="https://linkedin.com/in/hernandesmjunior" target="_blank" rel="noopener">LinkedIn</a>.</p>
+  </div>
+
+  <a class="back" href="../">← Voltar para todos os posts</a>
+</article>
+
+<footer><span>Hernandes Matias Junior · Currículo · 2026</span><span>São Paulo, SP — Brasil</span></footer>
+</div>
+</body>
+</html>
