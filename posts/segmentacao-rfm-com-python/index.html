@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Utilizando a análise RFM/RFV na segmentação de clientes — Hernandes Matias Junior</title>
+<meta name="description" content="Passo a passo para segmentar clientes com RFM (recência, frequência e valor monetário) em Python: notas por quartis, pontuação e grupos como TOP, Leais e Precisam ser Reativados.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="../../imagens/favicon.ico" sizes="any">
+<link rel="stylesheet" href="../posts.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"Utilizando a análise RFM/RFV na segmentação de clientes","datePublished":"2026-12-03","author":{"@type":"Person","name":"Hernandes Matias Junior","url":"https://hernandesmjunior.github.io/"},"inLanguage":"pt-BR","mainEntityOfPage":"https://hernandesmjunior.github.io/posts/segmentacao-rfm-com-python/"}
+</script>
+</head>
+<body>
+<div class="wrap">
+<nav class="nav" aria-label="Seções">
+  <a class="brand" href="../../index.html">Hernandes Matias Junior</a>
+  <ul>
+    <li><a href="../../index.html#formacao">Formação</a></li>
+    <li><a href="../../index.html#experiencia">Experiência</a></li>
+    <li><a href="../../index.html#projetos">Projetos</a></li>
+    <li><a class="act" href="../../index.html#publicacoes">Publicações</a></li>
+    <li><a href="../../index.html#skills">Skills</a></li>
+    <li><a href="../../index.html#contato">Contato</a></li>
+  </ul>
+</nav>
+
+<article class="art">
+  <div class="lbl"><a href="../">Posts</a> <span style="font-weight:400">/</span> <span style="color:var(--orange)">CRM e clientes</span></div>
+  <h1 class="t">Utilizando a análise RFM/RFV na segmentação de clientes</h1>
+  <p class="lead">Como transformar o histórico de compras em grupos de clientes que o negócio sabe como tratar.</p>
+  <div class="by">
+    <img src="../../imagens/hernandes_matias_junior.jpg" alt="Hernandes Matias Junior" width="48" height="48">
+    <div><div class="n">Hernandes Matias Junior</div><div class="d">Publicado em <time datetime="2026-12-03">3 de dezembro de 2026</time></div></div>
+    <div class="r">7 min de leitura</div>
+  </div>
+
+  <div class="body">
+    <p>Nem todo cliente vale o mesmo para a empresa, e tratar todos da mesma forma desperdiça orçamento de marketing e deixa clientes valiosos sem atenção. A segmentação RFM, também chamada de RFV (recência, frequência e valor), resolve isso com apenas três informações que qualquer base de vendas já tem: quando o cliente comprou pela última vez, quantas vezes comprou e quanto gastou. Neste tutorial, mostro como montar essa segmentação em Python, do histórico de pedidos até os grupos de clientes.</p>
+
+    <h2>1. O que é a análise RFM</h2>
+    <p>O nome vem das três variáveis que descrevem o comportamento de compra de cada cliente:</p>
+    <ul>
+      <li><strong>Recência (R):</strong> quantos dias se passaram desde a última compra. Quanto menor, melhor;</li>
+      <li><strong>Frequência (F):</strong> quantos pedidos o cliente fez no período. Quanto maior, melhor;</li>
+      <li><strong>Valor monetário (M):</strong> quanto o cliente gastou no total. Quanto maior, melhor.</li>
+    </ul>
+    <p>A ideia é dar a cada cliente uma nota de 1 a 4 em cada variável, somar as notas e agrupar quem tem pontuação parecida. Assim, em vez de olhar para centenas de clientes, o time de CRM passa a olhar para poucos grupos, cada um com uma ação própria: premiar os melhores, estimular os promissores e tentar reconquistar os que sumiram.</p>
+
+    <h2>2. Importando as bibliotecas e os dados</h2>
+    <p>Usaremos o pandas, para a manipulação; o matplotlib e o seaborn, para os gráficos; e o squarify, para o gráfico de blocos (treemap) no final. A base é a de vendas de uma loja, com uma linha por item vendido, e cada linha traz o pedido, a data, o cliente e o valor da venda.</p>
+<pre>import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+import squarify
+from datetime import timedelta
+
+sns.set()</pre>
+    <p>Lemos o arquivo e convertemos a coluna de data para o tipo data, passo necessário para calcular a diferença em dias. Como o arquivo usa ponto e vírgula como separador e vírgula como decimal, informamos isso na leitura.</p>
+<pre>df = pd.read_csv('vendas_tran.csv', sep=';', decimal=',', encoding='latin-1')
+df['OrderDate'] = pd.to_datetime(df['OrderDate'], format='%m/%d/%Y')
+
+vendas = df[['OrderID', 'CustomerID', 'OrderDate', 'Sales']]</pre>
+
+    <h2>3. Calculando recência, frequência e valor monetário</h2>
+    <p>Para medir a recência, precisamos de uma data de referência. Usamos o dia seguinte à última venda da base, de modo que o cliente que comprou no último dia tenha recência de 1 dia.</p>
+<pre>snapshot_date = vendas['OrderDate'].max() + timedelta(days=1)
+print(snapshot_date)</pre>
+<pre class="out">2017-12-31 00:00:00</pre>
+    <p>Agora agrupamos as vendas por cliente e calculamos as três métricas de uma só vez: a recência é a distância, em dias, entre a data de referência e a última compra; a frequência é a quantidade de pedidos distintos; e o valor monetário é a soma das vendas.</p>
+<pre>data_process = vendas.groupby('CustomerID').agg({
+    'OrderDate': lambda x: (snapshot_date - x.max()).days,
+    'OrderID': 'nunique',
+    'Sales': 'sum'}).reset_index()
+
+data_process = data_process.rename(columns={'OrderDate': 'Recency',
+                                            'OrderID': 'Frequency',
+                                            'Sales': 'MonetaryValue'})</pre>
+    <p>O resultado é uma linha por cliente, 793 no total:</p>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>CustomerID</th><th>Recency</th><th>Frequency</th><th>MonetaryValue</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>AA-10315</td><td>185</td><td>5</td><td>5563,56</td></tr>
+        <tr><td>1</td><td>AA-10375</td><td>20</td><td>9</td><td>1056,39</td></tr>
+        <tr><td>2</td><td>AA-10480</td><td>260</td><td>4</td><td>1790,51</td></tr>
+        <tr><td>3</td><td>AA-10645</td><td>56</td><td>6</td><td>5086,94</td></tr>
+        <tr><td>4</td><td>AB-10015</td><td>416</td><td>3</td><td>886,15</td></tr>
+      </tbody></table></div>
+    <p>Antes de dar as notas, vale olhar a distribuição de cada variável.</p>
+<pre>fig, axs = plt.subplots(1, 3, figsize=(15, 4))
+for ax, col in zip(axs, ['Recency', 'Frequency', 'MonetaryValue']):
+    sns.histplot(data_process[col], ax=ax, bins=30)
+plt.show()</pre>
+    <figure><img src="imagens/distribuicao-rfm.png" alt="Histogramas de recência, frequência e valor monetário dos clientes" width="1650" height="462" loading="lazy"><figcaption>Distribuição de recência, frequência e valor monetário.</figcaption></figure>
+    <p>Recência e valor monetário são assimétricos, com poucos clientes muito distantes ou muito gastadores. É por isso que, no próximo passo, usamos quartis em vez de faixas de tamanho fixo: os quartis dividem os clientes em quatro grupos do mesmo tamanho, sem que valores extremos distorçam as notas.</p>
+
+    <h2>4. Dando notas de 1 a 4</h2>
+    <p>Com a função <code>pd.qcut</code>, dividimos cada variável em quatro grupos pelos percentis e atribuímos uma nota a cada grupo. Na recência, a lógica é invertida, porque menos dias desde a última compra é melhor; por isso as notas vão de 4 para 1.</p>
+<pre>r_labels = range(4, 0, -1)   # quanto menor a recência, melhor
+f_labels = range(1, 5)       # quanto maior a frequência, melhor
+m_labels = range(1, 5)       # quanto maior o valor, melhor
+
+r_groups = pd.qcut(data_process['Recency'], q=4, labels=r_labels)
+f_groups = pd.qcut(data_process['Frequency'], q=4, labels=f_labels)
+m_groups = pd.qcut(data_process['MonetaryValue'], q=4, labels=m_labels)
+
+rfm = data_process.assign(R=r_groups.astype(int),
+                          F=f_groups.astype(int),
+                          M=m_groups.astype(int))
+rfm.head()</pre>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>CustomerID</th><th>Recency</th><th>Frequency</th><th>MonetaryValue</th><th>R</th><th>F</th><th>M</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>AA-10315</td><td>185</td><td>5</td><td>5563,56</td><td>1</td><td>1</td><td>4</td></tr>
+        <tr><td>1</td><td>AA-10375</td><td>20</td><td>9</td><td>1056,39</td><td>4</td><td>4</td><td>1</td></tr>
+        <tr><td>2</td><td>AA-10480</td><td>260</td><td>4</td><td>1790,51</td><td>1</td><td>1</td><td>2</td></tr>
+        <tr><td>3</td><td>AA-10645</td><td>56</td><td>6</td><td>5086,94</td><td>3</td><td>2</td><td>4</td></tr>
+        <tr><td>4</td><td>AB-10015</td><td>416</td><td>3</td><td>886,15</td><td>1</td><td>1</td><td>1</td></tr>
+      </tbody></table></div>
+    <p>Veja o primeiro cliente: comprou há 185 dias, só 5 vezes, mas gastou muito. Ele fica com R = 1, F = 1 e M = 4, um cliente que já foi valioso e está esfriando. Já o segundo comprou há 20 dias e com frequência, mas gastou pouco (R = 4, F = 4, M = 1). Cada combinação de notas conta uma história diferente.</p>
+    <p>Podemos juntar as três notas em um código de três dígitos, como "114", e contar quantas combinações existem. Com notas de 1 a 4, o máximo possível é 4 × 4 × 4 = 64, e na nossa base aparecem 62.</p>
+<pre>rfm['RFM_Segment_Concat'] = (rfm['R'].astype(str) +
+                             rfm['F'].astype(str) +
+                             rfm['M'].astype(str))
+
+print(rfm['RFM_Segment_Concat'].nunique())</pre>
+<pre class="out">62</pre>
+    <p>Sessenta e duas combinações são difíceis de operar. Por isso, o passo seguinte é reduzi-las a poucos grupos.</p>
+
+    <h2>5. Somando as notas e nomeando os grupos</h2>
+    <p>A forma mais simples de reduzir as combinações é somar as três notas, o que gera uma pontuação de 3 a 12. Em seguida, associamos faixas de pontuação a nomes que o time de negócio entende. Quanto maior a pontuação, mais valioso o cliente.</p>
+<pre>rfm['RFM_Score'] = rfm[['R', 'F', 'M']].sum(axis=1)
+
+def rfm_level(df):
+    if df['RFM_Score'] >= 9:
+        return 'TOP DO TOP'
+    elif df['RFM_Score'] >= 8:
+        return 'TOP'
+    elif df['RFM_Score'] >= 7:
+        return 'Leais'
+    elif df['RFM_Score'] >= 6:
+        return 'Potenciais'
+    elif df['RFM_Score'] >= 5:
+        return 'Promissores'
+    elif df['RFM_Score'] >= 4:
+        return 'Precisam de Atenção'
+    else:
+        return 'Precisam ser Reativados'
+
+rfm['RFM_Level'] = rfm.apply(rfm_level, axis=1)</pre>
+    <p>As faixas são uma decisão de negócio, e não uma regra fixa. Aqui, usei cortes de um ponto de pontuação para cada nome, mas outra empresa poderia agrupar de forma diferente, conforme o tamanho da base e as ações que consegue executar.</p>
+
+    <h2>6. Entendendo cada grupo</h2>
+    <p>Para saber como cada grupo se comporta, calculamos a média de recência, de frequência e de valor monetário, além da quantidade de clientes.</p>
+<pre>rfm_level_agg = rfm.groupby('RFM_Level').agg({
+    'Recency': 'mean',
+    'Frequency': 'mean',
+    'MonetaryValue': ['mean', 'count']
+}).round(1)
+
+rfm_level_agg.columns = ['RecencyMean', 'FrequencyMean', 'MonetaryMean', 'Count']
+rfm_level_agg</pre>
+    <div class="tbl"><table>
+      <thead><tr><th>RFM_Level</th><th>RecencyMean</th><th>FrequencyMean</th><th>MonetaryMean</th><th>Count</th></tr></thead>
+      <tbody>
+        <tr><td>TOP DO TOP</td><td>56,1</td><td>8,6</td><td>4510,2</td><td>289</td></tr>
+        <tr><td>TOP</td><td>80,7</td><td>6,6</td><td>3381,6</td><td>92</td></tr>
+        <tr><td>Leais</td><td>133,0</td><td>6,3</td><td>2756,2</td><td>77</td></tr>
+        <tr><td>Potenciais</td><td>117,8</td><td>4,8</td><td>2070,0</td><td>103</td></tr>
+        <tr><td>Promissores</td><td>201,0</td><td>4,6</td><td>1483,5</td><td>93</td></tr>
+        <tr><td>Precisam de Atenção</td><td>299,3</td><td>3,9</td><td>1145,5</td><td>72</td></tr>
+        <tr><td>Precisam ser Reativados</td><td>462,0</td><td>3,2</td><td>548,9</td><td>67</td></tr>
+      </tbody></table></div>
+    <p>A tabela confirma que os grupos fazem sentido: da primeira à última linha, a recência média cresce de 56 para 462 dias, enquanto a frequência cai de 8,6 para 3,2 pedidos e o valor médio cai de 4.510 para 549. O grupo TOP DO TOP compra há menos de dois meses, em média, e gasta oito vezes mais que o grupo dos clientes a reativar.</p>
+
+    <h2>7. Visualizando os grupos em um treemap</h2>
+    <p>Um treemap mostra o tamanho de cada grupo pela área do bloco, o que facilita a leitura por quem não é da área de dados.</p>
+<pre>ordem = ['TOP DO TOP', 'TOP', 'Leais', 'Potenciais', 'Promissores',
+         'Precisam de Atenção', 'Precisam ser Reativados']
+resumo = rfm_level_agg.loc[ordem]
+
+cores = ['#FC6200', '#000000', '#2b2b2b', '#555555', '#808080', '#aaaaaa', '#cfcfcf']
+
+fig = plt.figure(figsize=(12, 5.5))
+ax = fig.add_subplot()
+squarify.plot(sizes=resumo['Count'],
+              label=[f'{n}\n{c} clientes' for n, c in zip(resumo.index, resumo['Count'])],
+              color=cores, ax=ax,
+              text_kwargs={'fontsize': 11, 'fontweight': 'bold', 'color': 'white'},
+              bar_kwargs={'edgecolor': 'white', 'linewidth': 3})
+plt.axis('off')
+plt.show()</pre>
+    <figure><img src="imagens/treemap-segmentos.png" alt="Treemap com os sete grupos de clientes e a quantidade de clientes em cada um" width="1320" height="605" loading="lazy"><figcaption>Grupos de clientes pela segmentação RFM. A área de cada bloco é proporcional ao número de clientes.</figcaption></figure>
+    <p>O gráfico chama a atenção para um ponto: o grupo TOP DO TOP concentra 289 dos 793 clientes, ou 36% da base. Isso acontece porque a faixa de pontuação de 9 a 12 abrange muitas combinações de notas. Se a empresa quiser um grupo de elite mais exclusivo, basta elevar o corte, por exemplo para 11 ou mais, e redistribuir o restante.</p>
+
+    <h2>8. O que fazer com os grupos</h2>
+    <p>A segmentação só gera valor quando cada grupo recebe uma ação diferente. Alguns exemplos de uso:</p>
+    <ul>
+      <li><strong>TOP DO TOP e TOP:</strong> programas de fidelidade, acesso antecipado a lançamentos e atendimento prioritário, sem oferecer desconto desnecessário a quem já compra;</li>
+      <li><strong>Leais e Potenciais:</strong> ofertas de venda cruzada e incentivos para aumentar o valor do pedido;</li>
+      <li><strong>Promissores:</strong> campanhas para estimular a segunda e a terceira compra, antes que o cliente esfrie;</li>
+      <li><strong>Precisam de Atenção:</strong> comunicação personalizada e ofertas por tempo limitado;</li>
+      <li><strong>Precisam ser Reativados:</strong> campanhas de reconquista, com a decisão consciente de investir apenas até certo ponto, já que parte desses clientes não voltará.</li>
+    </ul>
+    <p>Por fim, a RFM descreve o passado, e os grupos mudam conforme os clientes compram. O ideal é recalcular a segmentação periodicamente, por exemplo todo mês, e acompanhar a migração dos clientes entre os grupos.</p>
+    <p>Muito legal, né? Você pode encontrar o notebook com a análise completa no <a href="https://github.com/hernandesmjunior/Python-Analise-de-Dados/blob/main/Eng%20Dados%20Qualidade/Vendas/Vendas.ipynb" target="_blank" rel="noopener">meu GitHub</a>. Também pode me contactar pelo <a href="https://linkedin.com/in/hernandesmjunior" target="_blank" rel="noopener">LinkedIn</a>.</p>
+  </div>
+
+  <a class="back" href="../">← Voltar para todos os posts</a>
+</article>
+
+<footer><span>Hernandes Matias Junior · Currículo · 2026</span><span>São Paulo, SP — Brasil</span></footer>
+</div>
+</body>
+</html>

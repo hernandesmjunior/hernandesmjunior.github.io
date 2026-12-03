@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mais do que executar um código: fazendo uma análise de correlação com Python — Hernandes Matias Junior</title>
+<meta name="description" content="Como escolher entre Pearson, Spearman e Kendall: testes de normalidade com boxplot, histograma, QQ plot, Shapiro-Wilk, Lilliefors e Anderson-Darling, e a análise de correlação em Python.">
+<link rel="canonical" href="https://medium.com/jogandoosdados/mais-do-que-executar-um-c%C3%B3digo-fazendo-uma-an%C3%A1lise-de-correla%C3%A7%C3%A3o-com-python-638a2971949a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="../../imagens/favicon.ico" sizes="any">
+<link rel="stylesheet" href="../posts.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"Mais do que executar um código: fazendo uma análise de correlação com Python","datePublished":"2021-08-25","author":{"@type":"Person","name":"Hernandes Matias Junior","url":"https://hernandesmjunior.github.io/"},"inLanguage":"pt-BR","mainEntityOfPage":"https://hernandesmjunior.github.io/posts/analise-de-correlacao-com-python/"}
+</script>
+</head>
+<body>
+<div class="wrap">
+<nav class="nav" aria-label="Seções">
+  <a class="brand" href="../../index.html">Hernandes Matias Junior</a>
+  <ul>
+    <li><a href="../../index.html#formacao">Formação</a></li>
+    <li><a href="../../index.html#experiencia">Experiência</a></li>
+    <li><a href="../../index.html#projetos">Projetos</a></li>
+    <li><a class="act" href="../../index.html#publicacoes">Publicações</a></li>
+    <li><a href="../../index.html#skills">Skills</a></li>
+    <li><a href="../../index.html#contato">Contato</a></li>
+  </ul>
+</nav>
+
+<article class="art">
+  <div class="lbl"><a href="../">Posts</a> <span style="font-weight:400">/</span> <span style="color:var(--orange)">Estatística</span></div>
+  <h1 class="t">Mais do que executar um código: fazendo uma análise de correlação com Python</h1>
+  <p class="lead">Como escolher entre Pearson, Spearman e Kendall, partindo da normalidade da variável.</p>
+  <div class="by">
+    <img src="../../imagens/hernandes_matias_junior.jpg" alt="Hernandes Matias Junior" width="48" height="48">
+    <div><div class="n">Hernandes Matias Junior</div><div class="d">Publicado em <time datetime="2021-08-25">25 de agosto de 2021</time></div></div>
+    <div class="r">8 min de leitura</div>
+  </div>
+
+  <div class="body">
+    <p>Parte de uma boa análise exploratória de dados, a descoberta do coeficiente de correlação entre variáveis pode ser feita utilizando uma linha de código no Python. No entanto, pode-se chegar ao coeficiente de correlação utilizando alguns métodos, sendo os mais comuns os de ‘Pearson’, ‘Spearman’ e ‘Kendall’. Mas como saber qual método escolher? É nesse momento em que uma boa base teórica faz a diferença para quem está fazendo a análise.</p>
+    <p>A principal premissa antes de se definir o método a ser utilizado é a distribuição normal da variável a ser analisada. Isso porque ‘Pearson’ é uma medida de correlação paramétrica, enquanto ‘Spearman’ e ‘Kendall’ são medidas de correlação não-paramétricas, sendo esse último recomendado para amostras menores, ou quando a variável possui muitos dados que se repetem.</p>
+    <p>Dispondo de uma base de dados de qualidade do ar, a missão desse post é verificar a normalidade dos dados da variável ‘Carbono’, usando o Boxplot, Histograma, Quantil-Quantil Plot, testes de Shapiro-Wilk, Kolmogorov Smirnov (Lilliefors) e Anderson-Darling, e, após a constatação, escolher entre os três métodos já mencionados anteriormente, para definirmos o coeficiente de correlação entre essa variável e as outras que também estão presentes no dataset.</p>
+    <p>Em todo o decorrer do post vou assumir que você já conhece um pouco de Estatística. Isso porque para explicar tudo detalhadamente eu precisaria de mais do que uma publicação.</p>
+
+    <h2>1. Características da Distribuição Normal</h2>
+    <figure><img src="imagens/distribuicao_normal.jpg" alt="Histograma com a curva da distribuição normal sobreposta, em formato de sino" loading="lazy"><figcaption>Fonte: Departamento de Informática e Estatística da UFSC.</figcaption></figure>
+    <p>Talvez a mais utilizada distribuição estatística, a Distribuição Normal é uma curva simétrica em torno do seu ponto médio, onde as frequências de seus valores apresentam um formato de sino. Algumas características dessa distribuição:</p>
+    <ul>
+      <li>Formato de sino;</li>
+      <li>Simétrica ou próxima a um formato simétrico;</li>
+      <li>Unimodal;</li>
+      <li>Apresenta valores iguais ou próximos para a Média e a Mediana;</li>
+      <li>Os valores da distribuição tendem a zero ao se afastarem da Média.</li>
+    </ul>
+
+    <h2>2. Analisando a distribuição com Boxplot</h2>
+    <p>Começamos importando as bibliotecas, que utilizaremos durante toda a análise, e o nosso dataset do carbono.</p>
+<pre>import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+import scipy.stats as stats
+from statsmodels.stats.diagnostic import lilliefors as lillie
+sns.set()
+df = pd.read_excel('carbono.xlsx')</pre>
+    <p>Visualizando as observações da amostra, vemos que se trata de um dataframe de 887 observações e 6 variáveis.</p>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>CARBONO</th><th>HIDROCARBONETO1</th><th>BENZENO</th><th>HIDROCARBONETO2</th><th>OXIDAÇÃO</th><th>OZONIO</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>1768,0</td><td>195,0</td><td>15,47</td><td>1359,8</td><td>1372,8</td><td>1648,4</td></tr>
+        <tr><td>1</td><td>1679,6</td><td>145,6</td><td>12,22</td><td>1241,5</td><td>1526,2</td><td>1263,6</td></tr>
+        <tr><td>2</td><td>1822,6</td><td>114,4</td><td>11,70</td><td>1220,7</td><td>1482,0</td><td>1396,2</td></tr>
+        <tr><td>3</td><td>1788,8</td><td>104,0</td><td>11,96</td><td>1232,4</td><td>1419,6</td><td>1563,9</td></tr>
+        <tr><td>4</td><td>1653,6</td><td>66,3</td><td>8,45</td><td>1086,8</td><td>1566,5</td><td>1443,0</td></tr>
+      </tbody></table></div>
+    <p>Recapitulando, vamos testar a normalidade do ‘carbono’ e depois verificar a correlação entre ele e as outras variáveis ‘hidrocarboneto1’, ‘benzeno’, ‘hidrocarboneto2’, ‘oxidação’ e ‘ozonio’.</p>
+<pre># gráfico de boxplot
+plt.figure(figsize=(15,8))
+plt.title('BOXPLOT DOS VALORES DE CARBONO', fontsize=14, fontweight='bold')
+sns.boxplot(x='CARBONO', data=df, color='purple')</pre>
+    <figure><img src="imagens/boxplot.png" alt="Boxplot dos valores de carbono" width="851" height="499" loading="lazy"></figure>
+    <p>O Boxplot nada mais é do que um Histograma visto de cima. Uma distribuição normal quando representada em um boxplot teria sua caixa muito próxima do centro da linha horizontal. Vendo o gráfico acima, a distribuição do carbono parece assimétrica com a sua cauda à direita. É também do lado direito onde se encontram os outliers. Dessa forma, à primeira impressão é de que a distribuição não é normal.</p>
+
+    <h2>3. Plotando os dados em um Histograma</h2>
+<pre># gráfico de histograma
+plt.figure(figsize=(15,8))
+plt.title('DISTRIBUIÇÃO DOS VALORES', fontsize=14, fontweight='bold')
+sns.histplot(x='CARBONO', data=df, kde=True, color='purple')
+plt.ylabel('FREQUÊNCIA')</pre>
+    <figure><img src="imagens/histograma.png" alt="Histograma da distribuição dos valores de carbono" width="893" height="501" loading="lazy"></figure>
+    <p>Como dito anteriormente, perceba como o Histograma tem uma relação com o Boxplot. No gráfico, o formato da distribuição está longe de parecer um sino. A assimetria está de fato à direita e repare como a grande massa dos valores está entre 1150 e 1500 e como existem outliers que ultrapassam os 2250. Essa assimetria à direita desloca a média em sua direção, se comparada à mediana. Vamos verificar?</p>
+<pre>df['CARBONO'].median(), df['CARBONO'].mean()</pre>
+<pre class="out">(1497.6, 1546.7449830890635)</pre>
+    <p>Viu? Nossa análise foi correta e a média foi deslocada à direita da mediana. Todo esse conjunto citado reforça o pensamento de que a distribuição não é normal.</p>
+
+    <h2>4. O famigerado QQ Plot</h2>
+    <p>O quantil-quantil plot, ou QQ Plot, é outra ferramenta gráfica que auxilia na verificação se a distribuição é normal. É mais eficiente do que o Boxplot e o Histograma, e aqui é feita uma comparação entre os quantis teóricos de uma Normal e os quantis dos dados da nossa amostra.</p>
+<pre>plt.figure(figsize=(15,8))
+stats.probplot(df['CARBONO'], dist='norm', plot=plt)
+plt.title('NORMAL QQ PLOT', fontsize=14, fontweight='bold')</pre>
+    <figure><img src="imagens/qqplot.png" alt="QQ Plot normal dos valores de carbono" width="899" height="499" loading="lazy"></figure>
+    <p>A reta vermelha em 45º representa como deveria ser a distribuição dos dados, caso essa distribuição fosse normal. Os pontos em azul são os dados da nossa amostra. Ou seja, quanto mais próximos os pontos em azul estiverem da reta vermelha, maiores são as chances da nossa distribuição ser normal. No gráfico acima, é possível perceber que existe um distanciamento considerável, principalmente nas extremidades. É interpretativo, mas para mim é outra evidência de uma distribuição não normal. Aconselho muito o estudo e o aprofundamento do QQ Plot.</p>
+
+    <h2>5. A vez dos testes estatísticos: Shapiro-Wilk, Kolmogorov Smirnov e Anderson-Darling</h2>
+    <p>Assim como no QQ Plot, eu recomendo o aprofundamento nesses testes estatísticos para a verificação da normalidade, pois seria inviável explicar tudo aqui. Seguindo adiante, ao realizarmos os testes e ao encontrar o p-valor, vamos considerar as duas hipóteses, com nível de significância de 0,05 ou 5%, ou a um nível de confiança de 0,95 ou 95%:</p>
+    <ul>
+      <li>Ho = distribuição normal: p &gt; 0,05;</li>
+      <li>Ha = distribuição não normal: p ≤ 0,05.</li>
+    </ul>
+<pre># shapiro-wilk
+stats.shapiro(df['CARBONO'])</pre>
+<pre class="out">8.634053487357324e-14</pre>
+<pre># kolmogorov smirnov (lilliefors)
+lillie(df['CARBONO'], dist='norm')</pre>
+<pre class="out">0.0009999999999998899</pre>
+<pre># anderson-darling
+stats.anderson(df['CARBONO'], 'norm')</pre>
+<pre class="out">0.783</pre>
+    <p>Ambos os testes de Shapiro-Wilk e Kolmogorov Smirnov apontaram uma distribuição não normal. Anderson-Darling, conhecido por ser um teste mais flexível, apontou normalidade.</p>
+
+    <h2>6. O placar final</h2>
+    <p>Após as verificações com os gráficos e testes, elencamos o que nós interpretamos e o que eles apontaram:</p>
+    <div class="score">
+      <div><span>Boxplot</span><b>Não normal</b></div>
+      <div><span>Histograma</span><b>Não normal</b></div>
+      <div><span>QQ Plot</span><b>Não normal</b></div>
+      <div><span>Shapiro-Wilk</span><b>Não normal</b></div>
+      <div><span>Kolmogorov Smirnov</span><b>Não normal</b></div>
+      <div><span>Anderson-Darling</span><b>Normal</b></div>
+      <div class="tot"><span>Não normal 5 x 1 Normal</span></div>
+    </div>
+
+    <h2>7. Finalmente ela: correlação!</h2>
+    <p>Como assumimos que a distribuição não é normal, utilizaremos o método de Spearman para encontrarmos o coeficiente de correlação da variável ‘Carbono’, e plotaremos inicialmente em um heatmap. O método de Kendall, apesar de também ser para distribuição não normal, é adequado para dados ordinais, o que não é o caso aqui.</p>
+<pre>correlacao = df.corr(method='spearman')
+plt.figure(figsize=(15,8))
+plt.title('HEATMAP DE CORRELAÇÃO', fontsize=14, fontweight='bold')
+sns.heatmap(correlacao, annot=True)</pre>
+    <figure><img src="imagens/heatmap.png" alt="Heatmap de correlação de Spearman entre as variáveis" width="971" height="489" loading="lazy"></figure>
+    <p>O heatmap é uma boa forma de se verificar a correlação, mas como o nosso foco é apenas em uma variável, acredito que seja melhor utilizar uma visualização mais simples e ordenar as outras variáveis de acordo com a sua correlação frente ao ‘Carbono’.</p>
+<pre>correlacao = df.corr(method='spearman')['CARBONO'].sort_values(ascending=False)</pre>
+    <div class="tbl"><table>
+      <thead><tr><th>Variável</th><th>Correlação de Spearman com CARBONO</th></tr></thead>
+      <tbody>
+        <tr><td>CARBONO</td><td>1,000000</td></tr>
+        <tr><td>HIDROCARBONETO2</td><td>0,939718</td></tr>
+        <tr><td>BENZENO</td><td>0,939572</td></tr>
+        <tr><td>OZONIO</td><td>0,929900</td></tr>
+        <tr><td>HIDROCARBONETO1</td><td>0,850520</td></tr>
+        <tr><td>OXIDAÇÃO</td><td>−0,897814</td></tr>
+      </tbody></table></div>
+    <p>Todas as outras variáveis possuem correlação interessante com ‘Carbono’. ‘Hidrocarboneto2’, ‘Benzeno’ e ‘Ozonio’ possuem correlação positiva muito forte com ‘Carbono’, enquanto ‘Hidrocarboneto1’ possui correlação positiva forte e ‘Oxidação’ possui correlação negativa forte.</p>
+    <p>Vamos visualizar essas do ‘Carbono’ e das outras variáveis em gráficos de dispersão?</p>
+<pre>colunas = ['HIDROCARBONETO1', 'BENZENO', 'HIDROCARBONETO2', 'OXIDAÇÃO', 'OZONIO']
+plt.figure(figsize=(25,25))
+for k in range(len(colunas)):
+    plt.subplot(4,3, k+1)
+    sns.scatterplot(x='CARBONO', y=colunas[k], data=df, color='#ff7252')
+    plt.ylabel(colunas[k], fontsize=12)
+    plt.xlabel('CARBONO', fontsize=12)
+plt.show()</pre>
+    <figure><img src="imagens/dispersao.png" alt="Gráficos de dispersão entre carbono e as demais variáveis" width="1459" height="697" loading="lazy"></figure>
+    <p>Quando ‘Carbono’ aumenta, ‘Hidrocarboneto1’, ‘Benzeno’, ‘Hidrocarboneto2’ e ‘Ozonio’ também tendem a aumentar, enquanto ‘Oxidação’ tende a diminuir.</p>
+    <p>Muito legal, né? Você pode encontrar todo o código e o dataset no <a href="https://github.com/hernandesmjunior" target="_blank" rel="noopener">repositório do meu GitHub</a>. Também pode me contactar pelo <a href="https://linkedin.com/in/hernandesmjunior" target="_blank" rel="noopener">LinkedIn</a>.</p>
+    <p>Abraços!</p>
+
+    <h2>Referências bibliográficas</h2>
+    <div class="refs">
+      <p>A distribuição Normal. UFPR. <a href="http://www.leg.ufpr.br/~silvia/CE701/node36.html" target="_blank" rel="noopener">leg.ufpr.br</a></p>
+      <p>Distribuição Normal (Gaussiana). UFSC. <a href="https://www.inf.ufsc.br/~andre.zibetti/probabilidade/normal.html" target="_blank" rel="noopener">inf.ufsc.br</a></p>
+      <p>Como testar a distribuição normal. SOS Estatística. <a href="https://sosestatistica.com.br/como-testar-se-uma-distribuicao-e-normal/" target="_blank" rel="noopener">sosestatistica.com.br</a></p>
+    </div>
+  </div>
+
+  <p class="origin">Publicado originalmente no <a href="https://medium.com/jogandoosdados/mais-do-que-executar-um-c%C3%B3digo-fazendo-uma-an%C3%A1lise-de-correla%C3%A7%C3%A3o-com-python-638a2971949a" target="_blank" rel="noopener" style="border-bottom:2px solid var(--orange);font-weight:700">Medium</a>.</p>
+  <a class="back" href="../">← Voltar para todos os posts</a>
+</article>
+
+<footer><span>Hernandes Matias Junior · Currículo · 2026</span><span>São Paulo, SP — Brasil</span></footer>
+</div>
+</body>
+</html>

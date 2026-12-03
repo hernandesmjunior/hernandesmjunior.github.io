@@ -368,6 +368,9 @@
   .pub__caption{margin-top:12px;font-size:14px;font-weight:700}
   .pub-main{display:block;margin-top:48px}
   .pub-grid .pub-item:nth-child(n+2){padding-left:29px}
+  /* segunda linha da grade: alinha à esquerda e separa da linha de cima */
+  .pub-grid{row-gap:32px}
+  @media (min-width:961px){.pub-grid .pub-item:nth-child(3n+1){padding-left:0}}
   .hl{font-weight:inherit;color:var(--orange);hyphens:none;-webkit-hyphens:none}
   /* teste: listas e descritivos com peso regular; títulos continuam bold */
   .item li,.item__excerpt,.research-project__description,.research-project__aside p,
@@ -653,14 +656,19 @@
         <a class="more" href="artigos/fairness.pdf" target="_blank" rel="noopener">Ler artigo completo →</a>
       </article>
       <article class="pub-item">
-        <div class="pub__label">Medium</div>
-        <h3 class="pub__title"><a href="https://medium.com/jogandoosdados/mais-do-que-executar-um-c%C3%B3digo-fazendo-uma-an%C3%A1lise-de-correla%C3%A7%C3%A3o-com-python-638a2971949a" target="_blank" rel="noopener">Mais do que executar um código: fazendo uma análise de correlação com Python</a></h3>
-        <a class="more" href="https://medium.com/jogandoosdados/mais-do-que-executar-um-c%C3%B3digo-fazendo-uma-an%C3%A1lise-de-correla%C3%A7%C3%A3o-com-python-638a2971949a" target="_blank" rel="noopener">Ler no Medium →</a>
+        <div class="pub__label">Post Tutorial</div>
+        <h3 class="pub__title"><a href="posts/analise-de-correlacao-com-python/">Mais do que executar um código: fazendo uma análise de correlação com Python</a></h3>
+        <a class="more" href="posts/analise-de-correlacao-com-python/">Ler post →</a>
       </article>
       <article class="pub-item">
-        <div class="pub__label">Medium</div>
-        <h3 class="pub__title"><a href="https://medium.com/jogandoosdados/coletando-e-visualizando-dados-do-mercado-financeiro-utilizando-python-275260a24e7" target="_blank" rel="noopener">Coletando e visualizando dados do mercado financeiro utilizando Python</a></h3>
-        <a class="more" href="https://medium.com/jogandoosdados/coletando-e-visualizando-dados-do-mercado-financeiro-utilizando-python-275260a24e7" target="_blank" rel="noopener">Ler no Medium →</a>
+        <div class="pub__label">Post Tutorial</div>
+        <h3 class="pub__title"><a href="posts/coletando-e-visualizando-dados-do-mercado-financeiro/">Coletando e visualizando dados do mercado financeiro utilizando Python</a></h3>
+        <a class="more" href="posts/coletando-e-visualizando-dados-do-mercado-financeiro/">Ler post →</a>
+      </article>
+      <article class="pub-item">
+        <div class="pub__label">Post Tutorial</div>
+        <h3 class="pub__title"><a href="posts/segmentacao-rfm-com-python/">Utilizando a análise RFM/RFV na segmentação de clientes</a></h3>
+        <a class="more" href="posts/segmentacao-rfm-com-python/">Ler post →</a>
       </article>
     </div>
     </section>
@@ -770,6 +778,8 @@
   (() => {
     const box = document.querySelector('.bg-anim'), grid = document.getElementById('anim');
     if (!grid) return;
+    /* em celulares (sem mouse) a animação não é exibida; no desktop segue o cursor */
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) { box.style.display = 'none'; return; }
     const TRAIL = 10;
     let cols = 0, rows = 0, cells = [], trail = [], dir = [1, 0], timer;
     const tone = i => i === 0 ? -1 : Math.round(((i - 1) / (TRAIL - 2)) * 230);

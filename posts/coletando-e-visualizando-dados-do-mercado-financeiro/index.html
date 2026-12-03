@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coletando e visualizando dados do mercado financeiro utilizando Python — Hernandes Matias Junior</title>
+<meta name="description" content="Como coletar cotações de ações da B3 com Python (yfinance), normalizar os preços para comparar retornos e criar gráficos estáticos e interativos com pandas e Plotly.">
+<link rel="canonical" href="https://medium.com/jogandoosdados/coletando-e-visualizando-dados-do-mercado-financeiro-utilizando-python-275260a24e7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="../../imagens/favicon.ico" sizes="any">
+<link rel="stylesheet" href="../posts.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"Coletando e visualizando dados do mercado financeiro utilizando Python","datePublished":"2026-11-20","author":{"@type":"Person","name":"Hernandes Matias Junior","url":"https://hernandesmjunior.github.io/"},"inLanguage":"pt-BR","mainEntityOfPage":"https://hernandesmjunior.github.io/posts/coletando-e-visualizando-dados-do-mercado-financeiro/"}
+</script>
+</head>
+<body>
+<div class="wrap">
+<nav class="nav" aria-label="Seções">
+  <a class="brand" href="../../index.html">Hernandes Matias Junior</a>
+  <ul>
+    <li><a href="../../index.html#formacao">Formação</a></li>
+    <li><a href="../../index.html#experiencia">Experiência</a></li>
+    <li><a href="../../index.html#projetos">Projetos</a></li>
+    <li><a class="act" href="../../index.html#publicacoes">Publicações</a></li>
+    <li><a href="../../index.html#skills">Skills</a></li>
+    <li><a href="../../index.html#contato">Contato</a></li>
+  </ul>
+</nav>
+
+<article class="art">
+  <div class="lbl"><a href="../">Posts</a> <span style="font-weight:400">/</span> <span style="color:var(--orange)">Mercado financeiro</span></div>
+  <h1 class="t">Coletando e visualizando dados do mercado financeiro utilizando Python</h1>
+  <p class="lead">Como coletar cotações de ações da B3, comparar retornos e criar gráficos interativos.</p>
+  <div class="by">
+    <img src="../../imagens/hernandes_matias_junior.jpg" alt="Hernandes Matias Junior" width="48" height="48">
+    <div><div class="n">Hernandes Matias Junior</div><div class="d">Publicado em <time datetime="2026-11-20">20 de novembro de 2026</time></div></div>
+    <div class="r">5 min de leitura</div>
+  </div>
+
+  <div class="body">
+    <p>O mercado financeiro é um grande campo de atuação da Ciência de Dados, com aplicações como previsão do preço de ações, clusterização de empresas similares e análise de sentimento de textos, usando algoritmos supervisionados e não supervisionados. Neste post, mostro como coletar os dados das ações com Python e Jupyter Notebook e como transformá-los em gráficos.</p>
+    <p><strong>Atualização:</strong> este texto foi escrito em 2021 com a biblioteca pandas-datareader, cuja fonte do Yahoo! Finanças deixou de funcionar de forma confiável. O código abaixo usa a biblioteca yfinance. Os gráficos foram gerados na versão original e mostram dados de janeiro de 2015 a maio de 2021.</p>
+
+    <h2>1. Importando as bibliotecas</h2>
+    <p>Usaremos o pandas, para a manipulação; o numpy, para cálculos matemáticos; o matplotlib, o seaborn e o plotly, para a visualização; e o yfinance, para trazer da web os dados das ações.</p>
+<pre>import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+import plotly.express as px
+import yfinance as yf
+sns.set()</pre>
+
+    <h2>2. Coletando os dados</h2>
+    <p>Precisamos definir de quais empresas queremos os dados, colocando seus códigos em uma lista. Esses códigos podem ser encontrados no Yahoo! Finanças. Uma mesma empresa pode ter ações negociadas em bolsas de vários países; aqui, analisaremos a bolsa brasileira, a B3, e por isso cada código termina em <code>.SA</code>. Escolhi as ações da Gol, CVC, WEG, Magalu e TOTVS, além do índice BOVA11.</p>
+<pre>acoes = ['GOLL54.SA', 'CVCB3.SA', 'WEGE3.SA', 'MGLU3.SA', 'TOTS3.SA', 'BOVA11.SA']</pre>
+    <p>A ação da Gol era negociada como GOLL4 quando escrevi o post, e passou a GOLL54 em junho de 2025, após a reestruturação da empresa. Como a companhia está saindo da B3, o código pode deixar de existir; se isso acontecer, troque-o por outra ação.</p>
+    <p>Com a lista definida, uma única chamada baixa o histórico de todos os códigos desde 2015. Pegamos apenas o preço de fechamento diário e, com <code>auto_adjust=False</code>, mantemos o preço sem ajuste de dividendos, como na versão original.</p>
+<pre>acoes_df = yf.download(acoes, start='2015-01-01', auto_adjust=False)['Close']</pre>
+    <p>Para facilitar a leitura, renomeamos as colunas e removemos as datas em que alguma ação não tem valor, como os dias anteriores à estreia de uma delas na bolsa.</p>
+<pre>acoes_df = acoes_df.rename(columns={
+    'GOLL54.SA': 'GOL', 'CVCB3.SA': 'CVC', 'WEGE3.SA': 'WEGE',
+    'MGLU3.SA': 'MGLU', 'TOTS3.SA': 'TOTS', 'BOVA11.SA': 'BOVA'})
+acoes_df = acoes_df.dropna()</pre>
+    <p>O resultado é um dataframe com uma coluna por ativo e as datas como índice, já no tipo data. Por isso, não precisamos converter a coluna de datas nem salvar e reler um arquivo CSV, passos que existiam na versão original.</p>
+
+    <h2>3. Visualizando os dados</h2>
+    <p>Para os dados de ações, são possíveis vários tipos de análise. Aqui, focaremos nas séries temporais, para ver como as ações se comportam ao longo do tempo. Começamos com um gráfico de linhas do próprio pandas.</p>
+<pre>acoes_df.plot(figsize=(20, 12), title='Histórico do preço das ações')</pre>
+    <figure><img src="imagens/linha-precos.png" alt="Gráfico de linhas com o preço de fechamento das ações de 2015 a 2021" width="1158" height="714" loading="lazy"><figcaption>Preço de fechamento, de 2015 a maio de 2021.</figcaption></figure>
+    <p>O gráfico mostra a flutuação do preço das ações, e fica claro que BOVA e WEGE são as de maior valor.</p>
+    <p>Para um investidor, porém, o mais interessante não é saber qual ação é a mais cara, e sim qual trouxe mais retorno. Para isso, normalizamos os dados, dividindo cada valor pelo valor inicial da própria ação. Assim, todas partem de 1 e vemos o crescimento ao longo do tempo.</p>
+<pre>acoes_df_normalizado = acoes_df / acoes_df.iloc[0]
+acoes_df_normalizado.plot(figsize=(20, 12), title='Histórico do preço das ações (normalizado)')</pre>
+    <figure><img src="imagens/linha-normalizado.png" alt="Gráfico de linhas com o preço normalizado das ações, partindo de 1" width="1158" height="660" loading="lazy"><figcaption>Preço normalizado pelo valor inicial, de 2015 a maio de 2021.</figcaption></figure>
+    <p>Comparando os dois gráficos, concluímos que BOVA e WEGE são as ações mais caras, mas MGLU é, disparada, a que proporcionou maior retorno ao investidor no período analisado.</p>
+
+    <h2>4. Elevando a visualização dos dados</h2>
+    <p>Os gráficos anteriores são eficientes para uma análise rápida, mas estáticos: não permitem passar o mouse para descobrir o valor de uma ação em determinada data. O plotly, muito usado em dados financeiros, resolve isso com gráficos dinâmicos. Os parâmetros podem ser consultados na documentação da biblioteca.</p>
+<pre>figure = px.line(title='Histórico do preço das ações (normalizado)')
+for i in acoes_df_normalizado.columns:
+    figure.add_scatter(x=acoes_df_normalizado.index, y=acoes_df_normalizado[i], name=i)
+figure.show()</pre>
+    <figure>
+      <div id="grafico" style="width:100%;height:420px;border:1px solid #000"></div>
+      <noscript><img src="imagens/linha-normalizado.png" alt="Gráfico de linhas com o preço normalizado das ações" loading="lazy"></noscript>
+      <figcaption>Gráfico interativo: passe o mouse para ver os valores e arraste para dar zoom. Dados de 2015 a maio de 2021.</figcaption>
+    </figure>
+    <p>Ao passar o mouse, descobrimos o valor da ação em cada data. No canto superior direito há outras opções para explorar, como zoom e comparação paralela de valores.</p>
+    <p>Muito legal, né? Você pode encontrar o notebook com a análise completa no <a href="https://github.com/hernandesmjunior" target="_blank" rel="noopener">meu GitHub</a>. Também pode me contactar pelo <a href="https://linkedin.com/in/hernandesmjunior" target="_blank" rel="noopener">LinkedIn</a>.</p>
+  </div>
+
+  <p class="origin">Publicado originalmente no <a href="https://medium.com/jogandoosdados/coletando-e-visualizando-dados-do-mercado-financeiro-utilizando-python-275260a24e7" target="_blank" rel="noopener" style="border-bottom:2px solid var(--orange);font-weight:700">Medium</a>, em 24 de maio de 2021, e atualizado para este site.</p>
+  <a class="back" href="../">← Voltar para todos os posts</a>
+</article>
+
+<footer><span>Hernandes Matias Junior · Currículo · 2026</span><span>São Paulo, SP — Brasil</span></footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-basic-dist-min@2.35.2/plotly-basic.min.js"></script>
+<script>
+fetch('imagens/grafico.json').then(function(r){return r.json()}).then(function(d){
+  var cores=['#000000','#FC6200','#6b6b6b','#1f77b4','#2ca02c','#9467bd'];
+  var tr=Object.keys(d).map(function(k,i){return {type:'scatter',mode:'lines',name:k,x:d[k].x,y:d[k].y,line:{color:cores[i%cores.length],width:1.5}}});
+  Plotly.newPlot('grafico',tr,{margin:{l:44,r:12,t:12,b:36},font:{family:'Inter, sans-serif',size:12},hovermode:'x unified',legend:{orientation:'h',y:-0.15},xaxis:{showgrid:false},yaxis:{gridcolor:'#e5e5e5'},paper_bgcolor:'#fff',plot_bgcolor:'#fff'},{responsive:true,displaylogo:false});
+});
+</script>
+</body>
+</html>
