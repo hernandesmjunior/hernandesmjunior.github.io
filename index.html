@@ -378,6 +378,25 @@
   .hl{font-weight:700}
   /* prêmios na coluna da esquerda, abaixo do descritivo */
   .item__head .awards{flex-direction:column;gap:6px;margin-top:20px;padding-top:14px;border-top:1px solid var(--hair)}
+  /* projetos enxutos: sem rótulos repetidos, status só para o que está em andamento */
+  .projects .research-project{gap:8px;padding-top:22px;padding-bottom:24px}
+  .research-project__tech{font-size:14px;font-weight:400;margin-top:4px}
+  /* cursos compactos: nome em cima; instituição e carga horária fluem na linha de baixo */
+  #cursos .page-header h2{width:auto;white-space:nowrap}
+  .courses{grid-template-columns:repeat(3,1fr);column-gap:0}
+  .course{display:block;padding:7px 28px 7px 0;hyphens:none;-webkit-hyphens:none}
+  .course:not(:nth-child(3n+1)){padding-left:29px}
+  .course strong{font-size:15.5px;line-height:1.2}
+  .course span{display:inline;font-size:13px}
+  .course b{font-size:13px;font-weight:800}
+  .course b::before{content:" · ";font-weight:400}
+  @media (min-width:1181px){
+    .courses{grid-template-columns:repeat(5,1fr)}
+    .course,.course:not(:nth-child(3n+1)){padding:7px 20px 7px 0}
+    .course:not(:nth-child(5n+1)){padding-left:20px}
+    .course strong{font-size:15px}
+  }
+  @media (max-width:960px){.courses{grid-template-columns:1fr}.course,.course:not(:nth-child(3n+1)){padding:9px 0}}
 </style>
 </head>
 <body>
@@ -555,75 +574,39 @@
 
     <div class="projects">
     <article class="research-project" data-status="in-progress">
-      <div>
-        <h3 class="research-project__title">Lending Club: PD, LGD, EAD e EL</h3>
-        <p class="research-project__description">Aplicação dos modelos que são pilares do gerenciamento de risco de crédito.</p>
-      </div>
-      <div class="research-project__aside">
-        <h3>Técnicas</h3><p>Risco de crédito, scorecard</p>
-        <h3>Status</h3><p class="status">Em desenvolvimento</p>
-        <span class="more more--off">Notebook em breve</span>
-      </div>
+      <h3 class="research-project__title">Lending Club: PD, LGD, EAD e EL</h3>
+      <p class="research-project__description">Aplicação dos modelos que são pilares do gerenciamento de risco de crédito.</p>
+      <p class="research-project__tech">Risco de crédito, scorecard · <span class="status">Em desenvolvimento</span></p>
     </article>
 
     <article class="research-project" data-status="completed">
-      <div>
-        <h3 class="research-project__title"><a href="https://github.com/hernandesmjunior/yochi-modelo-credito/blob/main/Yochi%20Modelo%20Risco%20Credito.ipynb" target="_blank" rel="noopener">Yochi Company: modelagem de risco de crédito</a></h3>
-        <p class="research-project__description">Proposta de modelo de crédito e comparação financeira de antes e depois do seu uso.</p>
-      </div>
-      <div class="research-project__aside">
-        <h3>Técnicas</h3><p>Risco de crédito, scorecard</p>
-        <h3>Status</h3><p class="status">Concluído</p>
-        <a class="more" href="https://github.com/hernandesmjunior/yochi-modelo-credito/blob/main/Yochi%20Modelo%20Risco%20Credito.ipynb" target="_blank" rel="noopener">Ver notebook →</a>
-      </div>
+      <h3 class="research-project__title"><a href="https://github.com/hernandesmjunior/yochi-modelo-credito/blob/main/Yochi%20Modelo%20Risco%20Credito.ipynb" target="_blank" rel="noopener">Yochi Company: modelagem de risco de crédito</a></h3>
+      <p class="research-project__description">Proposta de modelo de crédito e comparação financeira de antes e depois do seu uso.</p>
+      <p class="research-project__tech">Risco de crédito, scorecard</p>
     </article>
 
     <article class="research-project" data-status="completed">
-      <div>
-        <h3 class="research-project__title"><a href="https://github.com/hernandesmjunior/monitoramento-modelo-risco-credito/blob/main/Monitoramento%20Modelo%20Credito%20Financiamento%20Ve%C3%ADculo.ipynb" target="_blank" rel="noopener">Monitoramento de modelo</a></h3>
-        <p class="research-project__description">Monitoramento em produção de um score de crédito para financiamento de veículos.</p>
-      </div>
-      <div class="research-project__aside">
-        <h3>Técnicas</h3><p>Risco de crédito, EDA</p>
-        <h3>Status</h3><p class="status">Concluído</p>
-        <a class="more" href="https://github.com/hernandesmjunior/monitoramento-modelo-risco-credito/blob/main/Monitoramento%20Modelo%20Credito%20Financiamento%20Ve%C3%ADculo.ipynb" target="_blank" rel="noopener">Ver notebook →</a>
-      </div>
+      <h3 class="research-project__title"><a href="https://github.com/hernandesmjunior/monitoramento-modelo-risco-credito/blob/main/Monitoramento%20Modelo%20Credito%20Financiamento%20Ve%C3%ADculo.ipynb" target="_blank" rel="noopener">Monitoramento de modelo</a></h3>
+      <p class="research-project__description">Monitoramento em produção de um score de crédito para financiamento de veículos.</p>
+      <p class="research-project__tech">Risco de crédito, EDA</p>
     </article>
 
     <article class="research-project" data-status="completed">
-      <div>
-        <h3 class="research-project__title"><a href="https://github.com/hernandesmjunior/modelagem-risco-credito/blob/main/Modelo%20de%20Risco%20de%20Cr%C3%A9dito%20-%20German%20Credit.ipynb" target="_blank" rel="noopener">German Credit: modelagem de risco de crédito</a></h3>
-        <p class="research-project__description">Modelo que identifica quais clientes possuem maior probabilidade de default.</p>
-      </div>
-      <div class="research-project__aside">
-        <h3>Técnicas</h3><p>Risco de crédito, scorecard</p>
-        <h3>Status</h3><p class="status">Concluído</p>
-        <a class="more" href="https://github.com/hernandesmjunior/modelagem-risco-credito/blob/main/Modelo%20de%20Risco%20de%20Cr%C3%A9dito%20-%20German%20Credit.ipynb" target="_blank" rel="noopener">Ver notebook →</a>
-      </div>
+      <h3 class="research-project__title"><a href="https://github.com/hernandesmjunior/modelagem-risco-credito/blob/main/Modelo%20de%20Risco%20de%20Cr%C3%A9dito%20-%20German%20Credit.ipynb" target="_blank" rel="noopener">German Credit: modelagem de risco de crédito</a></h3>
+      <p class="research-project__description">Modelo que identifica quais clientes possuem maior probabilidade de default.</p>
+      <p class="research-project__tech">Risco de crédito, scorecard</p>
     </article>
 
     <article class="research-project" data-status="completed">
-      <div>
-        <h3 class="research-project__title"><a href="https://github.com/hernandesmjunior/segmentacao-clientes/blob/main/Segmenta%C3%A7%C3%A3o%20de%20Clientes.ipynb" target="_blank" rel="noopener">Segmentação de clientes</a></h3>
-        <p class="research-project__description">Encontrando perfis de consumo em uma base de clientes de um shopping.</p>
-      </div>
-      <div class="research-project__aside">
-        <h3>Técnicas</h3><p>Machine learning, KMeans</p>
-        <h3>Status</h3><p class="status">Concluído</p>
-        <a class="more" href="https://github.com/hernandesmjunior/segmentacao-clientes/blob/main/Segmenta%C3%A7%C3%A3o%20de%20Clientes.ipynb" target="_blank" rel="noopener">Ver notebook →</a>
-      </div>
+      <h3 class="research-project__title"><a href="https://github.com/hernandesmjunior/segmentacao-clientes/blob/main/Segmenta%C3%A7%C3%A3o%20de%20Clientes.ipynb" target="_blank" rel="noopener">Segmentação de clientes</a></h3>
+      <p class="research-project__description">Encontrando perfis de consumo em uma base de clientes de um shopping.</p>
+      <p class="research-project__tech">Machine learning, KMeans</p>
     </article>
 
     <article class="research-project" data-status="completed">
-      <div>
-        <h3 class="research-project__title"><a href="https://github.com/hernandesmjunior/previsao-vendas/blob/main/Modelo%20de%20Previs%C3%A3o%20de%20Vendas.ipynb" target="_blank" rel="noopener">Previsão de vendas</a></h3>
-        <p class="research-project__description">Das técnicas de alisamento exponencial até modelos de séries temporais mais sofisticados.</p>
-      </div>
-      <div class="research-project__aside">
-        <h3>Técnicas</h3><p>Séries temporais, ARIMA</p>
-        <h3>Status</h3><p class="status">Concluído</p>
-        <a class="more" href="https://github.com/hernandesmjunior/previsao-vendas/blob/main/Modelo%20de%20Previs%C3%A3o%20de%20Vendas.ipynb" target="_blank" rel="noopener">Ver notebook →</a>
-      </div>
+      <h3 class="research-project__title"><a href="https://github.com/hernandesmjunior/previsao-vendas/blob/main/Modelo%20de%20Previs%C3%A3o%20de%20Vendas.ipynb" target="_blank" rel="noopener">Previsão de vendas</a></h3>
+      <p class="research-project__description">Das técnicas de alisamento exponencial até modelos de séries temporais mais sofisticados.</p>
+      <p class="research-project__tech">Séries temporais, ARIMA</p>
     </article>
     </div>
   </section>
@@ -709,20 +692,20 @@
   <section id="cursos">
     <div class="page-header"><h2>Cursos extracurriculares</h2></div>
     <ul class="courses">
-      <li class="course"><div><strong>Universo dos Dados</strong><span>ASN.Rocks · <span class="status">em andamento</span></span></div><b>500 h</b></li>
-      <li class="course"><div><strong>Análise de sentimentos em computação</strong><span>UFSCar</span></div><b>40 h</b></li>
-      <li class="course"><div><strong>Estatística não paramétrica para tomada de decisão</strong><span>USP</span></div><b>35 h</b></li>
-      <li class="course"><div><strong>Fundamentos de inteligência artificial para finanças</strong><span>FIA</span></div><b>35 h</b></li>
-      <li class="course"><div><strong>Análise macroeconômica</strong><span>USP</span></div><b>30 h</b></li>
-      <li class="course"><div><strong>Econometria aplicada</strong><span>USP</span></div><b>30 h</b></li>
-      <li class="course"><div><strong>Iniciação e planejamento de projetos</strong><span>USP</span></div><b>30 h</b></li>
-      <li class="course"><div><strong>AWS Cloud Practitioner</strong><span>Amazon Web Services</span></div><b>30 h</b></li>
-      <li class="course"><div><strong>Data Engineering</strong><span>Itaú Unibanco</span></div><b>30 h</b></li>
-      <li class="course"><div><strong>Analytics Engineering</strong><span>Itaú Unibanco</span></div><b>30 h</b></li>
-      <li class="course"><div><strong>Data Modelling</strong><span>Itaú Unibanco</span></div><b>30 h</b></li>
-      <li class="course"><div><strong>Variáveis aleatórias contínuas bidimensionais</strong><span>UFSCar</span></div><b>12 h</b></li>
-      <li class="course"><div><strong>Data science para finanças</strong><span>USP</span></div><b>8 h</b></li>
-      <li class="course"><div><strong>Matrizes e determinantes</strong><span>UFSCar</span></div><b>5 h</b></li>
+      <li class="course"><div><strong>Universo dos Dados</strong><span>ASN.Rocks · <span class="status">em andamento</span></span><b>500 h</b></div></li>
+      <li class="course"><div><strong>Análise de sentimentos em computação</strong><span>UFSCar</span><b>40 h</b></div></li>
+      <li class="course"><div><strong>Estatística não paramétrica para tomada de decisão</strong><span>USP</span><b>35 h</b></div></li>
+      <li class="course"><div><strong>Fundamentos de inteligência artificial para finanças</strong><span>FIA</span><b>35 h</b></div></li>
+      <li class="course"><div><strong>Análise macroeconômica</strong><span>USP</span><b>30 h</b></div></li>
+      <li class="course"><div><strong>Econometria aplicada</strong><span>USP</span><b>30 h</b></div></li>
+      <li class="course"><div><strong>Iniciação e planejamento de projetos</strong><span>USP</span><b>30 h</b></div></li>
+      <li class="course"><div><strong>AWS Cloud Practitioner</strong><span>Amazon Web Services</span><b>30 h</b></div></li>
+      <li class="course"><div><strong>Data Engineering</strong><span>Itaú Unibanco</span><b>30 h</b></div></li>
+      <li class="course"><div><strong>Analytics Engineering</strong><span>Itaú Unibanco</span><b>30 h</b></div></li>
+      <li class="course"><div><strong>Data Modelling</strong><span>Itaú Unibanco</span><b>30 h</b></div></li>
+      <li class="course"><div><strong>Variáveis aleatórias contínuas bidimensionais</strong><span>UFSCar</span><b>12 h</b></div></li>
+      <li class="course"><div><strong>Data science para finanças</strong><span>USP</span><b>8 h</b></div></li>
+      <li class="course"><div><strong>Matrizes e determinantes</strong><span>UFSCar</span><b>5 h</b></div></li>
     </ul>
   </section>
 
