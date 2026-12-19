@@ -397,6 +397,13 @@
     .course strong{font-size:15px}
   }
   @media (max-width:960px){.courses{grid-template-columns:1fr}.course,.course:not(:nth-child(3n+1)){padding:9px 0}}
+  /* mobile: foto redonda centralizada, nome centralizado embaixo, descritivo e contatos alinhados à esquerda */
+  @media (max-width:960px){
+    .side,.side:is(*){grid-template-columns:1fr;grid-template-areas:"photo" "name" "bio" "contact"}
+    .side .side__photo{width:200px;height:200px;border-radius:50%;justify-self:center;margin-bottom:20px}
+    .side .side__name{text-align:center;align-self:auto}
+    .side .side__bio{text-align:left}
+  }
 </style>
 </head>
 <body>
