@@ -325,6 +325,7 @@
   .skills > div{padding-right:20px}
   .skills > div + div{padding-left:20px}
   .skills h3{font-size:18px}
+  @media (min-width:1181px){.skills > div:nth-child(5n+1){padding-left:0}}
   @media (max-width:1180px){
     .skills{grid-template-columns:repeat(3,1fr)}
     .skills > div:nth-child(n){padding-left:20px}
@@ -458,7 +459,7 @@
   <aside class="side" id="topo" aria-label="Perfil">
   <img class="side__photo" src="imagens/hernandes_matias_junior.jpg" alt="Foto de Hernandes Matias Junior" width="400" height="400">
   <h1 class="side__name">Hernandes Matias Junior</h1>
-  <p class="side__bio">Tech Lead de Engenharia de Dados em Pagamentos no Itaú Unibanco. Lidero 8 engenheiros em produtos de dados que cobrem mais de 50 milhões de clientes, com 3 reconhecimentos de performance e 2 promoções em 6 anos de carreira. <span class="side__open">Busco o próximo passo como Coordenador ou Especialista de Dados e Analytics.</span></p>
+  <p class="side__bio">Tech Lead de Engenharia de Dados em Pagamentos no Itaú Unibanco, com mais de 8 anos em dados. Lidero 8 engenheiros em produtos de dados que cobrem mais de 50 milhões de clientes e recebi 3 reconhecimentos de performance. <span class="side__open">Busco o próximo passo como Coordenador de Engenharia de Dados e Analytics.</span></p>
   <div class="side__contact">
       <p><span>Local</span>São Paulo, SP</p>
     <a href="mailto:hernandesmjunior@gmail.com"><span>E‑mail</span>hernandesmjunior@gmail.com</a>
@@ -508,7 +509,7 @@
         <h3 class="item__title">Tech Lead e Engenheiro de Dados Sênior</h3>
         <div class="item__authors">Itaú Unibanco</div>
         <div class="item__note">Cargo inicial: Engenheiro de Dados Pleno</div>
-          <p class="item__excerpt">Atuo na Comunidade de Pagamentos (PIX, TED, TEF e Boletos). Como Tech Lead de um time de <b class="hl">8 engenheiros</b>, conduzo as decisões de arquitetura e mentoro a equipe. A squad não tem PM, e também assumo esse papel: priorizo as demandas e alinho as entregas com o negócio.</p>
+          <p class="item__excerpt">Lidero tecnicamente um time de <b class="hl">8 engenheiros de dados</b> na Comunidade de Pagamentos (PIX, TED, TEF e boletos): defino a arquitetura das soluções e mentoro a equipe, e já participei de <b class="hl">2 processos seletivos</b> de estagiários. Como a squad não tem PM, também priorizo as demandas e alinho as entregas com o negócio.</p>
         <div class="awards">
           <span>2× prêmio de performance, 2024 e 2026</span>
           <span>1× mérito, 2024</span>
@@ -518,26 +519,26 @@
         <div class="item__body">
         <div class="item__label">Resultados como Tech Lead</div>
         <ul>
-          <li>Lead time de implantação de novas tabelas em produção <b class="hl">reduzido em 4 dias</b>, com um prompt no Devin que gera o perfil estatístico de cada variável da tabela (percentual de valores distintos, nulos e zeros, cardinalidade e estatísticas descritivas) para apoiar a validação pelo engenheiro, e um comitê interno de aprovação de mudanças (CAB) que implantei;</li>
-          <li>Indicadores de qualidade de dados das tabelas do time, de integridade e de unicidade, elevados <b class="hl">de cerca de 70% para mais de 90%</b>;</li>
-          <li>Qualidade dos metadados das tabelas no catálogo de dados elevada <b class="hl">de 54% para 96%</b>;</li>
-          <li>Demanda pelo time <b class="hl">ampliada em cerca de 30%</b>, a partir da aproximação com as áreas de Ciência de Dados, Engenharia de Analytics, Engenharia de Machine Learning e de negócio, que passaram a trazer suas demandas ao time;</li>
+          <li>Tabelas novas entram em produção <b class="hl">4 dias mais rápido</b>. Um prompt no Devin gera o perfil estatístico de cada variável (nulos, zeros e valores distintos) para o engenheiro validar, e um comitê interno de aprovação de mudanças (CAB), que implantei;</li>
+          <li>Qualidade dos dados das tabelas do time (integridade e unicidade) <b class="hl">de cerca de 70% para mais de 90%</b>;</li>
+          <li>Qualidade dos metadados das tabelas no catálogo de dados <b class="hl">de 54% para 96%</b>;</li>
+          <li>Demanda pelo time <b class="hl">cerca de 30% maior</b>. Aproximei o time das áreas de Ciência de Dados, Engenharia de Analytics, Engenharia de Machine Learning e de negócio, que passaram a trazer suas demandas;</li>
           <li>Treinamento de SQL para <b class="hl">60 pessoas</b> das áreas de negócio;</li>
-          <li>Mentoria de uma estagiária, <b class="hl">efetivada</b> ao fim do estágio.</li>
+          <li>Estagiária mentorada e <b class="hl">efetivada</b> ao fim do estágio.</li>
         </ul>
         <div class="item__label">Principais entregas</div>
         <ul>
-          <li>Produto de dados SPEC Supercarteira de Pagamentos, que consolida 20+ origens no nível do cliente, cobre mais de 50 milhões de clientes e é base de 3 modelos de propensão, 2 painéis e das ações de engajamento da Squad Inteligência Transacional. Revelou a saída relevante de Pix de clientes PF para as próprias contas em outros bancos;</li>
-          <li>Pipeline que mede o impacto do cadastro no DDA sobre o engajamento do cliente, comparando janelas de 3 meses antes e depois. Evidenciou <b class="hl">aumento de 32% no engajamento</b> e embasou a campanha de incentivo ao DDA;</li>
-          <li>Tabela SPEC que identifica clientes com propensão ao uso do Hub de Pagamentos, integrando 12 origens de dados (transacionais e de navegação). Cobre mais de 50 milhões de clientes e direciona ações de engajamento com <b class="hl">conversão 27% acima do público geral</b>;</li>
-          <li>Pipeline que consolida centenas de milhões de boletos de consumo por mês emitidos para clientes PF do Itaú Unibanco e mede onde são pagos, revelando <b class="hl">28% de participação perdida para a concorrência</b>;</li>
-          <li>Criação de agentes de IA, orquestrador e especialistas, que ajudam 300 pessoas a encontrar os melhores produtos de dados (tabelas, painéis, modelos, eventos e APIs) da comunidade de Daily Banking, reduzindo o tempo de busca <b class="hl">de 2 horas para 15 minutos</b>.</li>
+          <li>Carteira de Pagamentos de IPVA: tabela analítica que consolida os pagamentos de boletos de arrecadação dos clientes e identifica quem pagou fora do Itaú, quem agendou e não pagou e quem pagou parcela residual. Inclui uma segmentação de RENAVAMs que revelou que <b class="hl">20% deles concentram mais de 50% do faturamento</b>, indicando à área de negócio quem priorizar nas ações de estímulo ao pagamento;</li>
+          <li>Supercarteira de Pagamentos: produto de dados que reúne em uma só visão mais de 50 milhões de clientes, a partir de mais de 20 fontes. Alimenta 3 modelos de propensão, 2 painéis e as ações de engajamento da Squad Inteligência Transacional, e revelou a saída relevante de Pix de clientes PF para as próprias contas em outros bancos;</li>
+          <li>Efeito do cadastro no DDA (Débito Direto Autorizado): pipeline que compara o engajamento do cliente 3 meses antes e depois. Mostrou <b class="hl">aumento de 32%</b> e embasou a campanha de incentivo ao DDA;</li>
+          <li>Propensão ao Hub de Pagamentos: tabela que aponta, entre os mais de 50 milhões de clientes, quem tem mais propensão a usá-lo (12 fontes de dados, transacionais e de navegação). As ações direcionadas por ela convertem <b class="hl">27% acima do público geral</b>;</li>
+          <li>Agentes de IA (um orquestrador e vários especialistas) que ajudam 300 pessoas a encontrar tabelas, painéis, modelos, eventos e APIs da comunidade de Daily Banking, reduzindo a busca <b class="hl">de 2 horas para 15 minutos</b>.</li>
         </ul>
         </div>
       </li>
       <li class="item">
         <div class="item__head">
-        <div class="item__date">10.2021 — 06.2022</div>
+        <div class="item__date">07.2021 — 06.2022</div>
         <h3 class="item__title">Cientista de Dados Pleno</h3>
         <div class="item__authors">Localiza</div>
           <p class="item__excerpt">Atuação na área de CRM, atendendo principalmente o segmento de clientes pessoa física.</p>
@@ -546,31 +547,44 @@
         <div class="item__label">Principais entregas</div>
         <ul>
           <li>Segmentação de clientes para a campanha de engajamento do produto de carro por assinatura;</li>
-          <li>Análise exploratória dos clientes residentes no Brasil que alugam carros no exterior e vice-versa, para que a Localiza avaliasse a busca de um novo parceiro após a rescisão do contrato com a Hertz;</li>
-          <li>Criação do score dos clientes PJ para identificar as empresas mais valiosas que os vendedores deveriam priorizar em suas carteiras;</li>
-          <li>Desenvolvimento de modelo preditivo para identificar os clientes com maior propensão à compra de veículos da Localiza Seminovos.</li>
+          <li>Análise dos clientes que alugam carros no exterior e vice-versa, para avaliar um novo parceiro internacional após a saída da Hertz;</li>
+          <li>Score de clientes PJ para priorizar as empresas mais valiosas nas carteiras dos vendedores;</li>
+          <li>Modelo de propensão à compra de veículos da Localiza Seminovos.</li>
         </ul>
         </div>
       </li>
       <li class="item">
         <div class="item__head">
-        <div class="item__date">10.2020 — 10.2021</div>
+        <div class="item__date">07.2020 — 07.2021</div>
         <h3 class="item__title">Engenheiro de Analytics Pleno</h3>
         <div class="item__authors">Construtora Barbosa Mello</div>
         <div class="item__note">Cargo inicial: Engenheiro de Analytics Júnior</div>
           <p class="item__excerpt">Atuação no Núcleo Data Analytics, primeira área de dados da empresa.</p>
         <div class="awards">
-          <span>1× promoção interna em menos de um ano, 2021</span>
+          <span>1× promoção em menos de um ano, 2021</span>
         </div>
         </div>
         <div class="item__body">
         <div class="item__label">Principais entregas</div>
         <ul>
-          <li>Monitoramento de oportunidades de negócio com base em notícias publicadas por sites e blogs, em um trabalho que envolveu web scraping com Python, SharePoint, PowerApps, Power Automate e Power BI;</li>
-          <li>Aplicativo no PowerApps para as inspeções da Central de Equipamentos, com leitor de QR Code e inclusão de imagens, que eliminou o papel do processo. Os dados e as métricas ficam disponíveis em um painel do Power BI;</li>
-          <li>Painel de Power BI para o acompanhamento da necessidade de mão de obra e dos processos seletivos, usado simultaneamente por todas as obras. Reúne métricas gerais de R&amp;S, o SLA de cada etapa, turnover e índice de sucesso da contratação.</li>
+          <li>Monitoramento automático de notícias para identificar oportunidades de negócio, com web scraping em Python, Power Automate e Power BI;</li>
+          <li>App em PowerApps com QR Code para inspeções de equipamentos, que eliminou o papel do processo;</li>
+          <li>Painel de R&amp;S usado por todas as obras: necessidade de mão de obra, SLA por etapa e turnover.</li>
         </ul>
         </div>
+      </li>
+    </ul>
+    <div class="item__label">Experiências anteriores</div>
+    <ul class="items items--exp items--small">
+      <li class="item">
+        <div class="item__date">07.2019 — 06.2020</div>
+        <h3 class="item__title">Analista de Business Intelligence</h3>
+        <div class="item__authors">VLI Logística</div>
+      </li>
+      <li class="item">
+        <div class="item__date">06.2018 — 07.2019</div>
+        <h3 class="item__title">Estagiário de Business Intelligence</h3>
+        <div class="item__authors">Lasses</div>
       </li>
     </ul>
   </section>
@@ -674,7 +688,19 @@
     <div class="skills">
       <div>
         <h3>Engenharia de dados</h3>
-        <ul><li>AWS</li><li>Glue</li><li>Lambda</li><li>Athena</li><li>Step Functions</li><li>S3</li><li>Bancos de dados</li><li>Terraform</li><li>Git</li></ul>
+        <ul><li>Spark</li><li>PySpark</li><li>SQL</li><li>Iceberg</li><li>Arquitetura medalhão</li><li>Modelagem de dados</li><li>Data quality</li><li>Catálogo e metadados</li></ul>
+      </div>
+      <div>
+        <h3>AWS</h3>
+        <ul><li>Glue</li><li>Glue Data Catalog</li><li>Athena</li><li>S3</li><li>Lambda</li><li>Step Functions</li></ul>
+      </div>
+      <div>
+        <h3>Engenharia de software</h3>
+        <ul><li>Terraform</li><li>Git</li><li>CI/CD</li></ul>
+      </div>
+      <div>
+        <h3>Linguagens de programação</h3>
+        <ul><li>Python</li><li>PySpark</li><li>R</li><li>SQL</li></ul>
       </div>
       <div>
         <h3>Ciência de dados e analytics</h3>
@@ -683,10 +709,6 @@
       <div>
         <h3>Inteligência artificial</h3>
         <ul><li>Engenharia de prompt</li><li>Orquestração de agentes</li><li>Automatização de tarefas</li><li>StackSpot</li><li>Devin</li></ul>
-      </div>
-      <div>
-        <h3>Linguagens de programação</h3>
-        <ul><li>Python</li><li>PySpark</li><li>R</li><li>SQL</li></ul>
       </div>
       <div>
         <h3>Produto e liderança</h3>
